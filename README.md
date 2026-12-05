@@ -90,6 +90,34 @@ docker compose exec api pytest -q tests/test_integration.py::test_upload_backup_
 
 The recovery test deletes only the original object in MinIO. Never delete the backup during the loss exercise.
 
+## Endterm evidence in one command
+
+With the stack running (A1–A2 done, bucket created), run from the repository root
+(Windows: Git Bash or WSL):
+
+```bash
+bash scripts/endterm_evidence.sh
+```
+
+It executes the tutorial commands for A3 (upload, wait for `BACKED_UP`/`VERIFIED`, list and
+hash the S3 objects), checks that anonymous requests to MinIO are denied, runs A4 (delete only
+the original, failed `head-object`, restore, `sha256sum`, `cmp` → `RESTORE TEST PASSED`) and the
+A5 file tests, and saves the raw output to `evidence/run_<timestamp>/endterm_log.txt`.
+Copy the values from that log into `evidence/run_manifest.txt`, the report and the slides.
+
+## Changes compared with the Part C reference code
+
+Small, separate commits, each covered by a test:
+
+| Commit | Change | Why |
+|---|---|---|
+| `fix: idempotent replay … 200` | `POST /transfers` with a repeated `Idempotency-Key` returns 200 | the reference route always answered 201, so `test_wallet_transfer_and_idempotency` failed |
+| `feat: reject unsafe upload filenames` | `/`, `\`, `..`, empty or >200-char filenames → 422; new `test_invalid_file_requests_fail_clearly` | the filename is part of the S3 key; rubric asks that invalid requests fail clearly |
+| `fix: download of a missing object returns 404` | after the loss exercise `download/original` answers 404 with a message | the reference returned an unhandled 500 |
+| `feat(A4): simulate_loss refuses …` | deletes only keys under `originals/` and only if the matching `backups/` object exists | "original deleted safely" — the backup can't be deleted by mistake |
+| `security: bind published ports to 127.0.0.1` | MinIO, YSQL and API are reachable only from this machine | README rule: do not expose 5433/9000/15433 |
+| `feat(evidence): …endterm_evidence.sh` | runs A3–A5 and saves raw output | evidence and manifest requirements (Part D1) |
+
 ## Load test
 
 Set `SENDER_ID` and `RECEIVER_ID` to funded accounts with enough balance for every request. Use small transfers and unique idempotency keys:
@@ -133,3 +161,11 @@ Persistent Docker volumes are not backups. The three database containers on one 
 - You must understand and be able to modify every part of the submitted code.
 
 The source is syntax-checked reference code. Each student must run their own integration, recovery, failure, and deployment tests and submit actual results.
+
+## AI assistance and sources
+
+The application code is the course reference implementation (Part C of the lab tutorial).
+An AI assistant (Claude, Anthropic) helped me review it, write the small changes listed above,
+the evidence script, the summary and the slides. I ran and tested every change myself and can
+explain and modify every file. Sources: the lab tutorial; FastAPI, psycopg 3, boto3, MinIO and
+YugabyteDB documentation.
