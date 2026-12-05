@@ -185,6 +185,11 @@ def read_ledger(transfer_id: uuid.UUID):
 async def upload_file(owner_name: str = "student", file: UploadFile = File(...),
                       x_admin_token: str | None = Header(default=None)):
     require_admin(x_admin_token)
+    # The filename becomes part of the S3 key, so reject names that could
+    # change the key structure (path separators, "..") or are unusable.
+    name = file.filename or ""
+    if not name.strip() or len(name) > 200 or "/" in name or "\\" in name or ".." in name:
+        raise HTTPException(422, "Filename must be 1–200 characters without '/', '\\' or '..'")
     data = await file.read(MAX_FILE_BYTES + 1)
     if len(data) > MAX_FILE_BYTES:
         raise HTTPException(413, "Maximum file size is 5 MiB")

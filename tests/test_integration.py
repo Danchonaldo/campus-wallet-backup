@@ -75,6 +75,23 @@ def test_receipt_is_backed_up(wallet):
     assert details["file"]["file_kind"] == "RECEIPT"
     assert details["backup_job"]["status"] == "VERIFIED"
 
+def test_invalid_file_requests_fail_clearly():
+    sample = {"file": ("ok.txt", b"x")}
+    assert client.post("/files", files=sample).status_code == 401                 # no token
+    assert client.post("/files", headers=HEADERS).status_code == 422             # no file field
+    empty = client.post("/files", files={"file": ("empty.txt", b"")}, headers=HEADERS)
+    assert empty.status_code == 422
+    big = client.post("/files", files={"file": ("big.bin", b"x" * (5 * 1024 * 1024 + 1))},
+                      headers=HEADERS)
+    assert big.status_code == 413
+    bad_name = client.post("/files", files={"file": ("../escape.txt", b"x")}, headers=HEADERS)
+    assert bad_name.status_code == 422
+    unknown = uuid.uuid4()
+    assert client.get(f"/files/{unknown}").status_code == 404
+    assert client.get("/files/not-a-uuid").status_code == 422
+    assert client.get(f"/files/{unknown}/download/secret").status_code == 422
+    assert client.post(f"/files/{unknown}/restore", headers=HEADERS).status_code == 404
+
 def test_upload_backup_loss_and_restore():
     content = f"original evidence for {RUN_ID} {uuid.uuid4()}".encode()
     response = client.post(f"/files?owner_name=pytest", files={"file": ("evidence.txt", content)},
