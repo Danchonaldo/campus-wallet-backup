@@ -243,7 +243,11 @@ def download_file(file_id: uuid.UUID, copy_kind: str):
     key = row[f"{copy_kind}_key"]
     if not key:
         raise HTTPException(404, f"No {copy_kind} copy is available")
-    response = s3.get_object(Bucket=settings.s3_bucket, Key=key)
+    try:
+        response = s3.get_object(Bucket=settings.s3_bucket, Key=key)
+    except s3.exceptions.NoSuchKey:
+        # e.g. the original was deleted in the loss exercise: say so instead of a 500
+        raise HTTPException(404, f"The {copy_kind} object is missing from storage; restore it first")
     return StreamingResponse(response["Body"].iter_chunks(), media_type="application/octet-stream",
         headers={"Content-Disposition": f'attachment; filename="{row["original_name"]}"'})
 

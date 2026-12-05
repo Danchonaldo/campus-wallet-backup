@@ -102,6 +102,7 @@ def test_upload_backup_loss_and_restore():
     listing = s3.list_objects_v2(Bucket=BUCKET, Prefix=f"originals/{RUN_ID}/{file_id}/")
     original_key = listing["Contents"][0]["Key"]
     s3.delete_object(Bucket=BUCKET, Key=original_key)
+    assert client.get(f"/files/{file_id}/download/original").status_code == 404
     restored = client.post(f"/files/{file_id}/restore", headers=HEADERS)
     assert restored.status_code == 200, restored.text
     downloaded = client.get(f"/files/{file_id}/download/restored")
