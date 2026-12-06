@@ -15,9 +15,12 @@ S3="${S3_ENDPOINT_URL:-http://localhost:9000}"
 API="${API_URL:-http://localhost:8000}"
 # Command prefix used to run things inside the api container; set EXEC="" to run on the host.
 EXEC="${EXEC-docker compose exec -T api}"
-PY="$(command -v python3 || command -v python)"
+# JSON is parsed with Python inside the api container (no Python needed on the host).
+# On the host (EXEC="") python3 is used instead.
+if [ -n "$EXEC" ]; then PY="$EXEC python"; else PY="$(command -v python3 || command -v python)"; fi
 
-json() { "$PY" -c "import sys,json; d=json.load(sys.stdin); print(eval('d'+sys.argv[1]))" "$1"; }
+# Windows tools (aws.exe, python.exe) end lines with \r; strip it so values stay clean.
+json() { $PY -c "import sys,json; d=json.load(sys.stdin); print(eval('d'+sys.argv[1]))" "$1" | tr -d '\r'; }
 sha() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
 step() { printf '\n========== %s ==========\n' "$*"; }
 
@@ -64,7 +67,7 @@ aws s3 cp "s3://$S3_BUCKET/backups/$RUN_ID/$FILE_ID/sample.txt" "$DIR/backup-cop
 sha "$DIR/sample.txt" "$DIR/backup-copy.txt"
 
 ORIGINAL_KEY="$(aws s3api list-objects-v2 --bucket "$S3_BUCKET" --endpoint-url "$S3" \
-  --prefix "originals/$RUN_ID/$FILE_ID/" --query 'Contents[0].Key' --output text)"
+  --prefix "originals/$RUN_ID/$FILE_ID/" --query 'Contents[0].Key' --output text | tr -d '\r')"
 echo "ORIGINAL_KEY=$ORIGINAL_KEY"
 
 step "Security: anonymous (unsigned) access to MinIO must be denied"

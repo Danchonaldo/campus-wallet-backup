@@ -1,6 +1,6 @@
 # Campus Wallet — File Backup and Recovery: Endterm Summary
 
-Student: [name, ID] · RUN_ID: [CWFB-…] · Commit: [hash] · Tag: `endterm-pre-defense`
+Student: Daniyar [surname, student ID] · RUN_ID: CWFB-DANIYAR-RUN01 · Tag: `endterm-pre-defense`
 
 ## 1. Architecture
 
@@ -45,18 +45,19 @@ S3 keys inside the bucket:
 3. I download `restored-copy.txt` and compare: `sha256sum` hashes are equal and `cmp` prints
    `RESTORE TEST PASSED`.
 
-## 4. Actual test results (from `evidence/run_[timestamp]/endterm_log.txt`)
+## 4. Actual test results (from `evidence/run_20261206T225438/endterm_log.txt`, 2026-12-06 22:54–22:55 UTC+05:00)
 
 | Check | Result |
 |---|---|
-| `/health` | `status=ok`, run_id = [RUN_ID] |
-| Upload | file_id [uuid], sha256 [hash], size [n] bytes |
-| Catalogue | file `BACKED_UP`, job `VERIFIED`, attempts [1], worker `worker-1` |
-| sample.txt vs backup-copy.txt | [hash] = [hash] |
-| Anonymous GET of the object | HTTP [403] |
-| After deletion | head-object fails; download/original HTTP 404 |
-| sample.txt vs restored-copy.txt | [hash] = [hash]; `RESTORE TEST PASSED` |
-| `pytest` file tests | [2 passed in … s] |
+| `/health` | `status=ok`, run_id = CWFB-DANIYAR-RUN01 |
+| Upload | file_id `718aef51-5127-46d3-b8a3-4cebd2e24cfe`, sha256 `84a3ac5f…54893e4f`, 48 bytes |
+| Catalogue | file `BACKED_UP`, job `VERIFIED`, attempts 1, worker `worker-1` |
+| sample.txt vs backup-copy.txt | identical sha256 `84a3ac5f…54893e4f` |
+| Anonymous GET object / LIST bucket | HTTP 403 / HTTP 403 |
+| After deletion | head-object 404 Not Found; download/original HTTP 404 |
+| Restore | status `RESTORED`, key `restored/CWFB-DANIYAR-RUN01/718aef51…/sample.txt` |
+| sample.txt vs restored-copy.txt | identical sha256; `cmp` → `RESTORE TEST PASSED` |
+| `pytest` file tests | 2 passed in 1.70 s |
 
 ## 5. Limitations
 

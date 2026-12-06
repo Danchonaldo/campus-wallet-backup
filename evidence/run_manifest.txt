@@ -2,16 +2,21 @@ Campus Wallet — run manifest (lab Part D1)
 Fill every line from YOUR real run. Do not copy values from another run.
 
 Student name / student ID:
-RUN_ID:
+RUN_ID:                       CWFB-DANIYAR-RUN01
 Git repository:
 Final commit hash:            (git rev-parse HEAD)
-Endterm tag:                  endterm-pre-defense
-Host machine (OS, CPU, RAM):
-Docker / Docker Compose version:   (docker --version; docker compose version)
-MinIO endpoint (local run: http://localhost:9000):
-S3 bucket name (mask the middle if required):
-Test start/end time with timezone:  (from evidence/run_*/endterm_log.txt)
-Integration test result:            (A5 pytest line from the log)
+Endterm tag:                  endterm-pre-defense (and endterm)
+Evidence log:                 evidence/run_20261206T225438/endterm_log.txt
+Run results:                  file_id 718aef51-5127-46d3-b8a3-4cebd2e24cfe, sha256 84a3ac5fd071cc0513e394b96a1c3fe64580db2f4c031d3e5eb3ce5f54893e4f,
+                              48 bytes; BACKED_UP + VERIFIED (worker-1, 1 attempt);
+                              anonymous GET/LIST -> 403; after delete head-object 404, download 404;
+                              RESTORED, restored sha256 identical, RESTORE TEST PASSED
+Host machine (OS, CPU, RAM):  Windows 11 x64 (DESKTOP-G9BFAJT), Git Bash; CPU/RAM: [fill in]
+Docker / Docker Compose version:   Docker 29.4.1, Docker Compose v5.1.3
+MinIO endpoint:               http://localhost:9000 (console http://localhost:9001)
+S3 bucket name:               cw-d…b860
+Test start/end time:          2026-12-06 22:54:38 – 22:55:03 (UTC+05:00, Asia/Qyzylorda)
+Integration test result:      2 passed in 1.70s (test_upload_backup_loss_and_restore, test_invalid_file_requests_fail_clearly)
 Worker-recovery test result:        final project
 DB-node failure test result:        final project
 Load-test result summary:           final project
