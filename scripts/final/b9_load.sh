@@ -12,6 +12,8 @@ docker info --format 'CPUs={{.NCPU}} Memory={{.MemTotal}} OS={{.OperatingSystem}
 echo "WORKER_DELAY_SECONDS=${WORKER_DELAY_SECONDS:-0} LEASE_SECONDS=${LEASE_SECONDS:-15}"
 docker compose --profile cluster ps --format '{{.Service}} {{.Status}}' | tr -d '\r'
 membership
+echo "Per-tablet leaders before the load test:"
+leaders accounts transfers ledger_entries
 
 step "Load accounts"
 LOAD_SENDER_ID="$(ensure_account "Load-$RUN_ID" 100000.00)"

@@ -8,15 +8,15 @@ start_log b6_raft
 TABLES="accounts transfers ledger_entries"
 probe() {   # probe LABEL -> 3 sequential single transfers with timing
   for i in 1 2 3; do
-    s="$(date +%s%N)"
+    s="$(date +%s%N)"; rm -f "$TMP/p.json"
     code="$(TRANSFER_TIMEOUT=20 transfer_req "$LOAD_SENDER_ID" "$LOAD_RECEIVER_ID" 1.00 "probe-$1-$i-$(date +%s%N)" "$TMP/p.json")"
     ms=$(( ($(date +%s%N) - s) / 1000000 ))
-    echo "$(now)  $1 transfer $i -> HTTP ${code:-000} in ${ms} ms  $(head -c 160 "$TMP/p.json" 2>/dev/null)"
+    echo "$(now)  $1 transfer $i -> HTTP ${code:-000} in ${ms} ms  $(head -c 160 "$TMP/p.json" 2>/dev/null || echo '(no response body)')"
   done
 }
 wait_nodes() {
   for i in $(seq 1 90); do
-    c="$(timeout 20 bash -c 'source scripts/final/common.sh >/dev/null 2>&1; node_count' 2>/dev/null || echo 0)"
+    c="$(node_count)"
     echo "$(now) nodes in yb_servers(): ${c:-?}"
     [ "$c" = "3" ] && return 0
     sleep 5
@@ -47,7 +47,7 @@ wait $WPID || true
 echo "Workload result while yb2 went down:"; cat "$TMP/w1.txt"
 probe one-node-down
 echo "$(now)  membership through yb1:"
-timeout 60 bash -c 'source scripts/final/common.sh >/dev/null 2>&1; membership' || echo "(query timed out)"
+sqlt "SELECT host,port,node_type FROM yb_servers() ORDER BY host;"
 echo "Tablet leaders with yb2 down (leaders that were on yb2 must have moved):"
 leaders $TABLES
 
@@ -65,7 +65,7 @@ echo "$(now)  yb2 and yb3 stopped"
 probe two-nodes-down
 echo "$(now)  health: $(curl -s -m 15 "$API/health" || echo 'no response within 15 s')"
 echo "$(now)  membership through yb1:"
-timeout 40 bash -c 'source scripts/final/common.sh >/dev/null 2>&1; membership' || echo "(query failed / timed out: no majority)"
+sqlt "SELECT host,port,node_type FROM yb_servers() ORDER BY host;"
 
 step "TEST 3: recovery — start yb2 and yb3"
 echo "$(now)  starting yb2 and yb3"

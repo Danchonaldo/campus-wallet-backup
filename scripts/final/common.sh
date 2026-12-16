@@ -10,8 +10,10 @@ set -a; source .env; set +a
 
 API="${API_URL:-http://localhost:8000}"
 S3="${S3_ENDPOINT_URL:-http://localhost:9000}"
-MASTERS="yb1:7100,yb2:7100,yb3:7100"
+MASTERS="yb1:7100"   # yb-admin finds the master leader from any master; yb1 is never stopped
 export MSYS_NO_PATHCONV=1          # Git Bash: keep /home/... paths for containers as they are
+# WSL bash (what `bash` starts from PowerShell) sees the Windows AWS CLI only as aws.exe
+if ! command -v aws >/dev/null 2>&1 && command -v aws.exe >/dev/null 2>&1; then aws() { aws.exe "$@"; }; fi
 
 EVID="evidence/final"
 mkdir -p "$EVID"
@@ -34,17 +36,21 @@ now()  { date '+%H:%M:%S'; }
 # --- SQL through yb1 ---------------------------------------------------------
 sql()  { docker compose exec -T yb1 bin/ysqlsh -h yb1 -U yugabyte -d yugabyte -c "$1" | tr -d '\r'; }
 sqlv() { docker compose exec -T yb1 bin/ysqlsh -h yb1 -U yugabyte -d yugabyte -tA -c "$1" | tr -d '\r'; }
+# sqlt: same as sql, but gives up after ~20 s (used while DB nodes are down; `timeout` cannot
+# stop docker.exe from Git Bash on Windows, so the limits are set inside the database client)
+sqlt() { docker compose exec -T -e PGCONNECT_TIMEOUT=10 -e PGOPTIONS='-c statement_timeout=20000' \
+  yb1 bin/ysqlsh -h yb1 -U yugabyte -d yugabyte -c "$1" 2>&1 | tr -d '\r' || echo "(query failed or timed out)"; }
 membership() { sql "SELECT host,port,node_type,cloud,region,zone FROM yb_servers() ORDER BY host;"; }
-node_count() { sqlv "SELECT count(*) FROM yb_servers();" 2>/dev/null || echo 0; }
+node_count() { docker compose exec -T -e PGCONNECT_TIMEOUT=10 -e PGOPTIONS='-c statement_timeout=15000' \
+  yb1 bin/ysqlsh -h yb1 -U yugabyte -d yugabyte -tA -c "SELECT count(*) FROM yb_servers();" 2>/dev/null | tr -d '\r' || echo 0; }
+yb_admin() { docker compose exec -T yb1 bin/yb-admin -master_addresses "$MASTERS" -timeout_ms 15000 "$@" 2>&1 | tr -d '\r' || echo "(yb-admin failed or timed out)"; }
 leaders() {   # per-tablet Raft leader for each wallet table
   for t in "$@"; do
     echo "--- tablets of $t ---"
-    timeout 40 docker compose exec -T yb1 bin/yb-admin -master_addresses "$MASTERS" \
-      list_tablets ysql.yugabyte "$t" 2>&1 | tr -d '\r' || echo "(yb-admin failed or timed out)"
+    yb_admin list_tablets ysql.yugabyte "$t"
   done
   echo "--- tablet servers (map Leader-UUID / IP to yb1/yb2/yb3) ---"
-  timeout 40 docker compose exec -T yb1 bin/yb-admin -master_addresses "$MASTERS" \
-    list_all_tablet_servers 2>&1 | tr -d '\r' || echo "(yb-admin failed or timed out)"
+  yb_admin list_all_tablet_servers
   for n in yb1 yb2 yb3; do
     ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' \
       "$(docker compose ps -q "$n" 2>/dev/null)" 2>/dev/null || true)"

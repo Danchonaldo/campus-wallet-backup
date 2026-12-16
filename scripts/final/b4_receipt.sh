@@ -42,8 +42,16 @@ print("DETERMINISTIC:", hashlib.sha256(data).hexdigest() == t["receipt"]["sha256
 PY
 
 step "Objects in MinIO"
-aws s3 ls "s3://$S3_BUCKET/originals/$RUN_ID/receipts/$TRANSFER_ID.json" --endpoint-url "$S3" | tr -d '\r'
-aws s3 ls "s3://$S3_BUCKET/backups/$RUN_ID/$RECEIPT_FILE_ID/" --recursive --endpoint-url "$S3" | tr -d '\r'
+# listed from inside the api container (boto3), so the host needs no AWS CLI
+docker compose exec -T -e TID="$TRANSFER_ID" -e FID="$RECEIPT_FILE_ID" api python - <<'PY' | tr -d '\r'
+import os
+from app.storage import s3
+from app.config import settings
+for prefix in (f"originals/{settings.run_id}/receipts/{os.environ['TID']}.json",
+               f"backups/{settings.run_id}/{os.environ['FID']}/"):
+    for o in s3.list_objects_v2(Bucket=settings.s3_bucket, Prefix=prefix).get("Contents", []):
+        print(o["LastModified"].strftime("%Y-%m-%d %H:%M:%S"), o["Size"], o["Key"])
+PY
 
 step "Done ($(now))"
 echo "Log: $LOG"

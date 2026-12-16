@@ -14,8 +14,7 @@ counts() { sql "SELECT (SELECT count(*) FROM accounts WHERE run_id='$RUN_ID') AS
   (SELECT sum(balance) FROM accounts WHERE run_id='$RUN_ID') AS total_balance;"; }
 wait_cluster() {
   for i in $(seq 1 90); do
-    c="$( (cd "$DEST" && timeout 20 docker compose exec -T yb1 bin/ysqlsh -h yb1 -U yugabyte -d yugabyte -tA \
-          -c 'SELECT count(*) FROM yb_servers();' 2>/dev/null) | tr -d '\r' || true)"
+    c="$(node_count)"
     echo "$(now) nodes: ${c:-?}"; [ "$c" = "3" ] && return 0; sleep 5
   done; return 1
 }

@@ -24,8 +24,8 @@ done
 step "After: cluster membership"
 membership
 docker compose exec -T yb1 bin/yugabyted status --base_dir=/home/yugabyte/yb_data | tr -d '\r' || true
-timeout 40 docker compose exec -T yb1 bin/yb-admin -master_addresses "$MASTERS" list_all_masters | tr -d '\r' || true
-timeout 40 docker compose exec -T yb1 bin/yb-admin -master_addresses "$MASTERS" list_all_tablet_servers | tr -d '\r' || true
+yb_admin list_all_masters
+yb_admin list_all_tablet_servers
 
 step "DATABASE_URL -> all three SQL endpoints"
 set_env DATABASE_URL 'postgresql://yugabyte:yugabyte@yb1:5433,yb2:5433,yb3:5433/yugabyte?target_session_attrs=any'
