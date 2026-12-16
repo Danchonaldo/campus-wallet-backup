@@ -1,0 +1,53 @@
+Step:        b7_reconcile
+RUN_ID:      CWFB-DANIYAR-RUN01
+Started:     2026-12-16 16:49:03 +0500
+Git commit:  d4c08fe2fde403d907da32adb7fb75f81c4b2774
+
+========== Total balance per RUN_ID (transfers move value, never create or destroy it) ==========
+       run_id       | total_balance 
+--------------------+---------------
+ CWFB-DANIYAR-RUN01 |     101200.00
+(1 row)
+
+
+========== Transfers that do NOT have exactly one DEBIT and one CREDIT of equal amount (must be 0 rows) ==========
+ transfer_id | entries | debits | credits | net 
+-------------+---------+--------+---------+-----
+(0 rows)
+
+
+========== Counts ==========
+ accounts | transfers | ledger_entries | files | verified_backups 
+----------+-----------+----------------+-------+------------------
+        7 |        64 |            128 |    71 |               68
+(1 row)
+
+
+========== Integration suite (inside the api container) ==========
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.5, pluggy-1.7.0 -- /usr/local/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /service
+plugins: anyio-4.16.0
+collecting ... collected 8 items
+
+tests/test_integration.py::test_health PASSED                            [ 12%]
+tests/test_integration.py::test_wallet_transfer_and_idempotency PASSED   [ 25%]
+tests/test_integration.py::test_two_ledger_entries PASSED                [ 37%]
+tests/test_integration.py::test_insufficient_balance PASSED              [ 50%]
+tests/test_integration.py::test_last_balance_race_cannot_overdraw PASSED [ 62%]
+tests/test_integration.py::test_receipt_is_backed_up PASSED              [ 75%]
+tests/test_integration.py::test_invalid_file_requests_fail_clearly PASSED [ 87%]
+tests/test_integration.py::test_upload_backup_loss_and_restore PASSED    [100%]
+
+=============================== warnings summary ===============================
+tests/test_integration.py::test_upload_backup_loss_and_restore
+tests/test_integration.py::test_upload_backup_loss_and_restore
+  /usr/local/lib/python3.12/site-packages/botocore/auth.py:422: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    datetime_now = datetime.datetime.utcnow()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 8 passed, 2 warnings in 6.41s =========================
+
+========== Done (16:49:11) ==========
+Log: evidence/final/b7_reconcile_20261216T164903.log

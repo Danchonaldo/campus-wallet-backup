@@ -1,0 +1,87 @@
+Step:        b4_receipt
+RUN_ID:      CWFB-DANIYAR-RUN01
+Started:     2026-12-16 16:44:14 +0500
+Git commit:  d4c08fe2fde403d907da32adb7fb75f81c4b2774
+
+========== Transfer and its receipt record ==========
+{
+  "transfer_id": "c177de71-f27f-41e3-a8d9-031cc7ba5ed9",
+  "run_id": "CWFB-DANIYAR-RUN01",
+  "idempotency_key": "pay-CWFB-DANIYAR-RUN01-001",
+  "from_account": "fe3cd39c-5535-4d1a-b6f6-91373c8db091",
+  "to_account": "3f5b964e-048f-44c7-9af3-457776ffd6a6",
+  "amount": "25.00",
+  "status": "RECEIPT_READY",
+  "receipt": {
+    "file_id": "3313907a-0203-4ad7-ae95-848035f4b229",
+    "run_id": "CWFB-DANIYAR-RUN01",
+    "owner_name": "wallet-service",
+    "original_name": "receipt-c177de71-f27f-41e3-a8d9-031cc7ba5ed9.json",
+    "file_kind": "RECEIPT",
+    "transfer_id": "c177de71-f27f-41e3-a8d9-031cc7ba5ed9",
+    "sha256": "e149b45989ca9e98bc855fdea7f7d35d7da366719fb0b5f2f4970f911f804321",
+    "size_bytes": 497,
+    "status": "BACKED_UP"
+  }
+}
+RECEIPT_FILE_ID=3313907a-0203-4ad7-ae95-848035f4b229
+
+========== File catalogue entry and backup job ==========
+{
+  "file": {
+    "file_id": "3313907a-0203-4ad7-ae95-848035f4b229",
+    "run_id": "CWFB-DANIYAR-RUN01",
+    "owner_name": "wallet-service",
+    "original_name": "receipt-c177de71-f27f-41e3-a8d9-031cc7ba5ed9.json",
+    "file_kind": "RECEIPT",
+    "transfer_id": "c177de71-f27f-41e3-a8d9-031cc7ba5ed9",
+    "sha256": "e149b45989ca9e98bc855fdea7f7d35d7da366719fb0b5f2f4970f911f804321",
+    "size_bytes": 497,
+    "status": "BACKED_UP"
+  },
+  "backup_job": {
+    "status": "VERIFIED",
+    "worker_id": "worker-1",
+    "attempts": 1,
+    "last_error": null
+  }
+}
+
+========== Download original and backup copies, compare hashes ==========
+e149b45989ca9e98bc855fdea7f7d35d7da366719fb0b5f2f4970f911f804321  evidence/final/b4_receipt/receipt-original.json
+e149b45989ca9e98bc855fdea7f7d35d7da366719fb0b5f2f4970f911f804321  evidence/final/b4_receipt/receipt-backup.json
+catalogue sha256: e149b45989ca9e98bc855fdea7f7d35d7da366719fb0b5f2f4970f911f804321
+original == backup: IDENTICAL
+
+========== Receipt content (RUN_ID, transfer, sender, receiver, amount, two ledger entries) ==========
+{
+  "amount": "25.00",
+  "from_account": "fe3cd39c-5535-4d1a-b6f6-91373c8db091",
+  "ledger": [
+    {
+      "account_id": "3f5b964e-048f-44c7-9af3-457776ffd6a6",
+      "amount": "25.00",
+      "direction": "CREDIT"
+    },
+    {
+      "account_id": "fe3cd39c-5535-4d1a-b6f6-91373c8db091",
+      "amount": "25.00",
+      "direction": "DEBIT"
+    }
+  ],
+  "run_id": "CWFB-DANIYAR-RUN01",
+  "to_account": "3f5b964e-048f-44c7-9af3-457776ffd6a6",
+  "transfer_id": "c177de71-f27f-41e3-a8d9-031cc7ba5ed9"
+}
+
+========== Determinism: rebuild the receipt from the ledger and hash it again ==========
+rebuilt sha256:   e149b45989ca9e98bc855fdea7f7d35d7da366719fb0b5f2f4970f911f804321
+catalogue sha256: e149b45989ca9e98bc855fdea7f7d35d7da366719fb0b5f2f4970f911f804321
+DETERMINISTIC: True
+
+========== Objects in MinIO ==========
+2026-12-16 11:34:22 497 originals/CWFB-DANIYAR-RUN01/receipts/c177de71-f27f-41e3-a8d9-031cc7ba5ed9.json
+2026-12-16 11:34:22 497 backups/CWFB-DANIYAR-RUN01/3313907a-0203-4ad7-ae95-848035f4b229/receipt-c177de71-f27f-41e3-a8d9-031cc7ba5ed9.json
+
+========== Done (16:44:16) ==========
+Log: evidence/final/b4_receipt_20261216T164414.log

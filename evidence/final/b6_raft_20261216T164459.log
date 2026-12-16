@@ -1,0 +1,174 @@
+Step:        b6_raft
+RUN_ID:      CWFB-DANIYAR-RUN01
+Started:     2026-12-16 16:44:59 +0500
+Git commit:  d4c08fe2fde403d907da32adb7fb75f81c4b2774
+
+========== Setup: load accounts ==========
+Total balance for CWFB-DANIYAR-RUN01 before experiments: 101200.00
+
+========== Baseline: membership and per-tablet leaders (all 3 nodes up) ==========
+ host | port | node_type | cloud  |   region    | zone  
+------+------+-----------+--------+-------------+-------
+ yb1  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb2  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb3  | 5433 | primary   | cloud1 | datacenter1 | rack1
+(3 rows)
+
+--- tablets of accounts ---
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+f010116b7ad1470d8f714b918506007c 	hash_split: [0x0000, 0xFFFF]                             	yb1:9100        	f67453ff551e4d1b895f7447ffd65cb6
+--- tablets of transfers ---
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+38835f27f7d84c83a5f294242b53d2d1 	hash_split: [0x0000, 0xFFFF]                             	yb2:9100        	1753c63b6c824fa9bf2066171fd9202f
+--- tablets of ledger_entries ---
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+a00ea8d62dda4c70aa782bfe4b9605ea 	hash_split: [0x0000, 0xFFFF]                             	yb2:9100        	1753c63b6c824fa9bf2066171fd9202f
+--- tablet servers (map Leader-UUID / IP to yb1/yb2/yb3) ---
+Tablet Server UUID               RPC Host/Port Heartbeat delay Status   Reads/s  Writes/s Uptime   SST total size  SST uncomp size SST #files      Memory   Broadcast Host/Port 
+f67453ff551e4d1b895f7447ffd65cb6 yb1:9100 0.97s           ALIVE    1.60     0.20     1245     1.80 MB         18.58 MB        6               77.86 MB yb1:9100
+1753c63b6c824fa9bf2066171fd9202f yb2:9100 1.00s           ALIVE    1.17     0.00     1252     1.73 MB         18.49 MB        5               69.88 MB yb2:9100
+f3789af32eda46169b84c4784deea3d5 yb3:9100 1.00s           ALIVE    1.50     0.67     1251     1.80 MB         18.58 MB        6               77.21 MB yb3:9100
+yb1 -> 172.19.0.3
+yb2 -> 172.19.0.7
+yb3 -> 172.19.0.6
+16:45:03  baseline transfer 1 -> HTTP 201 in 182 ms  {"transfer_id":"2f3f7140-18cc-47a3-acf3-f48f8713453d","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-baseline-1-1797421502972829665","from_account":"27c
+16:45:03  baseline transfer 2 -> HTTP 201 in 170 ms  {"transfer_id":"a97e0b00-d2d1-412e-9f5c-c01d6a7f53de","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-baseline-2-1797421503159318746","from_account":"27c
+16:45:03  baseline transfer 3 -> HTTP 201 in 171 ms  {"transfer_id":"4a9bab7b-960f-4302-9880-9ee6a54dfaff","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-baseline-3-1797421503333969798","from_account":"27c
+
+========== TEST 1: stop yb2 during a running workload (50 requests, concurrency 5) ==========
+16:45:05  stopping yb2
+ Container campus-wallet-backup-yb2-1 Stopping 
+ Container campus-wallet-backup-yb2-1 Stopped 
+16:45:06  yb2 stopped
+Workload result while yb2 went down:
+{'requests': 50, 'concurrency': 5, 'seconds': 45.91, 'requests_per_second': 1.09, 'median_ms': 328.37, 'p95_ms': 19592.48, 'errors': 0, 'status_counts': {'201': 50}}
+16:45:57  one-node-down transfer 1 -> HTTP 201 in 8190 ms  {"transfer_id":"b04f3f8e-e2ba-484a-89aa-2512c4958831","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-one-node-down-1-1797421549470876646","from_account"
+16:46:05  one-node-down transfer 2 -> HTTP 201 in 7865 ms  {"transfer_id":"c2cc2b60-b8d2-47ec-97f0-2ad4242ebc2f","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-one-node-down-2-1797421557665761232","from_account"
+16:46:13  one-node-down transfer 3 -> HTTP 201 in 8140 ms  {"transfer_id":"a60463b3-5d83-456f-8b7b-4e88aa9255fd","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-one-node-down-3-1797421565534736903","from_account"
+16:46:13  membership through yb1:
+ host | port | node_type 
+------+------+-----------
+ yb1  | 5433 | primary
+ yb3  | 5433 | primary
+(2 rows)
+
+Tablet leaders with yb2 down (leaders that were on yb2 must have moved):
+--- tablets of accounts ---
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+f010116b7ad1470d8f714b918506007c 	hash_split: [0x0000, 0xFFFF]                             	yb1:9100        	f67453ff551e4d1b895f7447ffd65cb6
+--- tablets of transfers ---
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+38835f27f7d84c83a5f294242b53d2d1 	hash_split: [0x0000, 0xFFFF]                             	yb3:9100        	f3789af32eda46169b84c4784deea3d5
+--- tablets of ledger_entries ---
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+a00ea8d62dda4c70aa782bfe4b9605ea 	hash_split: [0x0000, 0xFFFF]                             	yb1:9100        	f67453ff551e4d1b895f7447ffd65cb6
+--- tablet servers (map Leader-UUID / IP to yb1/yb2/yb3) ---
+Tablet Server UUID               RPC Host/Port Heartbeat delay Status   Reads/s  Writes/s Uptime   SST total size  SST uncomp size SST #files      Memory   Broadcast Host/Port 
+f67453ff551e4d1b895f7447ffd65cb6 yb1:9100 0.47s           ALIVE    1.00     1.83     1321     1.80 MB         18.58 MB        6               83.77 MB yb1:9100
+f3789af32eda46169b84c4784deea3d5 yb3:9100 0.47s           ALIVE    4.59     2.00     1320     1.80 MB         18.58 MB        6               79.47 MB yb3:9100
+1753c63b6c824fa9bf2066171fd9202f yb2:9100 69.53s          DEAD     0.00     0.00     0        0 B             0 B             0               0 B      yb2:9100
+yb1 -> 172.19.0.3
+yb2 -> stopped
+yb3 -> 172.19.0.6
+
+========== TEST 1 recovery: start yb2 ==========
+ Container campus-wallet-backup-yb2-1 Starting 
+ Container campus-wallet-backup-yb2-1 Started 
+16:46:15 nodes in yb_servers(): 2
+16:46:20 nodes in yb_servers(): 3
+--- tablets of accounts ---
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+f010116b7ad1470d8f714b918506007c 	hash_split: [0x0000, 0xFFFF]                             	yb1:9100        	f67453ff551e4d1b895f7447ffd65cb6
+--- tablets of transfers ---
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+38835f27f7d84c83a5f294242b53d2d1 	hash_split: [0x0000, 0xFFFF]                             	yb3:9100        	f3789af32eda46169b84c4784deea3d5
+--- tablets of ledger_entries ---
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+a00ea8d62dda4c70aa782bfe4b9605ea 	hash_split: [0x0000, 0xFFFF]                             	yb1:9100        	f67453ff551e4d1b895f7447ffd65cb6
+--- tablet servers (map Leader-UUID / IP to yb1/yb2/yb3) ---
+Tablet Server UUID               RPC Host/Port Heartbeat delay Status   Reads/s  Writes/s Uptime   SST total size  SST uncomp size SST #files      Memory   Broadcast Host/Port 
+f67453ff551e4d1b895f7447ffd65cb6 yb1:9100 0.40s           ALIVE    0.80     0.00     1348     1.80 MB         18.58 MB        6               91.59 MB yb1:9100
+1753c63b6c824fa9bf2066171fd9202f yb2:9100 0.40s           ALIVE    0.00     0.20     21       1.73 MB         18.49 MB        5               76.26 MB yb2:9100
+f3789af32eda46169b84c4784deea3d5 yb3:9100 0.40s           ALIVE    7.16     2.33     1349     1.80 MB         18.58 MB        6               85.40 MB yb3:9100
+yb1 -> 172.19.0.3
+yb2 -> 172.19.0.7
+yb3 -> 172.19.0.6
+16:46:42  after-yb2-back transfer 1 -> HTTP 201 in 447 ms  {"transfer_id":"6e481a45-3339-49a5-8544-b31837cd6a56","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-after-yb2-back-1-1797421601697490055","from_account
+16:46:42  after-yb2-back transfer 2 -> HTTP 201 in 182 ms  {"transfer_id":"e8fb011b-1e70-4147-a096-e6b94875c1e9","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-after-yb2-back-2-1797421602149515090","from_account
+16:46:42  after-yb2-back transfer 3 -> HTTP 201 in 202 ms  {"transfer_id":"028b540a-dcad-4c32-a225-e89f5d5d5e1c","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-after-yb2-back-3-1797421602335622605","from_account
+
+========== TEST 2: stop yb2 AND yb3 (RF3 majority lost) ==========
+16:46:42  stopping yb2 and yb3
+ Container campus-wallet-backup-yb3-1 Stopping 
+ Container campus-wallet-backup-yb2-1 Stopping 
+ Container campus-wallet-backup-yb2-1 Stopped 
+ Container campus-wallet-backup-yb3-1 Stopped 
+16:46:46  yb2 and yb3 stopped
+16:47:06  two-nodes-down transfer 1 -> HTTP 000 in 19939 ms  {"transfer_id":"028b540a-dcad-4c32-a225-e89f5d5d5e1c","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-after-yb2-back-3-1797421602335622605","from_account
+16:47:14  two-nodes-down transfer 2 -> HTTP 500 in 8031 ms  Internal Server Error
+16:47:22  two-nodes-down transfer 3 -> HTTP 500 in 8013 ms  Internal Server Error
+16:47:22  health: {"detail":"Dependency unavailable: OperationalError"}
+16:47:30  membership through yb1:
+ysqlsh: error: connection to server at "yb1" (172.19.0.3), port 5433 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+(query failed or timed out)
+
+========== TEST 3: recovery — start yb2 and yb3 ==========
+16:47:30  starting yb2 and yb3
+ Container campus-wallet-backup-yb2-1 Starting 
+ Container campus-wallet-backup-yb3-1 Starting 
+ Container campus-wallet-backup-yb3-1 Started 
+ Container campus-wallet-backup-yb2-1 Started 
+16:47:30 nodes in yb_servers(): 0
+16:47:36 nodes in yb_servers(): 0
+16:47:41 nodes in yb_servers(): 3
+ host | port | node_type | cloud  |   region    | zone  
+------+------+-----------+--------+-------------+-------
+ yb1  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb2  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb3  | 5433 | primary   | cloud1 | datacenter1 | rack1
+(3 rows)
+
+--- tablets of accounts ---
+Not found (yb/master/master_rpc.cc:293): Unable to establish connection to leader master at [yb1:7100]. Please verify the addresses and check if server is up, or if you're missing --certs_dir_name.
+
+: Could not locate the leader master: no leader found: GetLeaderMasterRpc(addrs: [yb1:7100], num_attempts: 1)
+(yb-admin failed or timed out)
+--- tablets of transfers ---
+Not found (yb/master/master_rpc.cc:293): Unable to establish connection to leader master at [yb1:7100]. Please verify the addresses and check if server is up, or if you're missing --certs_dir_name.
+
+: Could not locate the leader master: no leader found: GetLeaderMasterRpc(addrs: [yb1:7100], num_attempts: 1)
+(yb-admin failed or timed out)
+--- tablets of ledger_entries ---
+Not found (yb/master/master_rpc.cc:293): Unable to establish connection to leader master at [yb1:7100]. Please verify the addresses and check if server is up, or if you're missing --certs_dir_name.
+
+: Could not locate the leader master: no leader found: GetLeaderMasterRpc(addrs: [yb1:7100], num_attempts: 1)
+(yb-admin failed or timed out)
+--- tablet servers (map Leader-UUID / IP to yb1/yb2/yb3) ---
+Not found (yb/master/master_rpc.cc:293): Unable to establish connection to leader master at [yb1:7100]. Please verify the addresses and check if server is up, or if you're missing --certs_dir_name.
+
+: Could not locate the leader master: no leader found: GetLeaderMasterRpc(addrs: [yb1:7100], num_attempts: 1)
+(yb-admin failed or timed out)
+yb1 -> 172.19.0.3
+yb2 -> 172.19.0.7
+yb3 -> 172.19.0.6
+ Container campus-wallet-backup-yb1-1 Running 
+ Container campus-wallet-backup-minio-1 Running 
+ Container campus-wallet-backup-api-1 Running 
+ Container campus-wallet-backup-backup-worker-1-1 Running 
+ Container campus-wallet-backup-backup-worker-2-1 Running 
+{"status":"ok","run_id":"CWFB-DANIYAR-RUN01"}
+16:49:02  recovered transfer 1 -> HTTP 201 in 199 ms  {"transfer_id":"3ca415b8-228e-45d8-bb85-49c5f4dc0f5c","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-recovered-1-1797421742345377639","from_account":"27
+16:49:02  recovered transfer 2 -> HTTP 201 in 179 ms  {"transfer_id":"ad19494e-cf3e-4b33-8ae7-f24b2f2b5943","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-recovered-2-1797421742548150774","from_account":"27
+16:49:02  recovered transfer 3 -> HTTP 201 in 183 ms  {"transfer_id":"8bce8a1c-7b3b-4417-924f-34d40ad58bbf","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"probe-recovered-3-1797421742732029898","from_account":"27
+
+========== Reconciliation after the failure tests ==========
+Total balance before: 101200.00   after: 101200.00   => UNCHANGED
+ unbalanced_transfers 
+----------------------
+                    0
+(1 row)
+
+
+========== Done (16:49:03) ==========
+Log: evidence/final/b6_raft_20261216T164459.log

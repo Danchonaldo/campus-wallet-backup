@@ -1,0 +1,94 @@
+Step:        b5_lease
+RUN_ID:      CWFB-DANIYAR-RUN01
+Started:     2026-12-16 16:44:16 +0500
+Git commit:  d4c08fe2fde403d907da32adb7fb75f81c4b2774
+
+========== Experiment settings: WORKER_DELAY_SECONDS=10, LEASE_SECONDS=15, two workers ==========
+ Container campus-wallet-backup-yb1-1 Running 
+ Container campus-wallet-backup-minio-1 Running 
+ Container campus-wallet-backup-backup-worker-2-1 Recreate 
+ Container campus-wallet-backup-backup-worker-1-1 Recreate 
+ Container campus-wallet-backup-backup-worker-1-1 Recreated 
+ Container campus-wallet-backup-backup-worker-2-1 Recreated 
+ Container campus-wallet-backup-backup-worker-2-1 Starting 
+ Container campus-wallet-backup-backup-worker-1-1 Starting 
+ Container campus-wallet-backup-backup-worker-2-1 Started 
+ Container campus-wallet-backup-backup-worker-1-1 Started 
+
+========== Upload a file; watch its backup job ==========
+{"file_id":"7f09b36d-23c8-425c-98f1-7a2b92cc9b73","sha256":"53d2d6a7bad6d70cdf0d93e6bd45e9bf3e2f70d3ffc1342380e9a86553b20fac","status":"UPLOADED","run_id":"CWFB-DANIYAR-RUN01"}
+16:44:27  PENDING | - | attempts=0 | lease_until=- | db_now=11:44:27
+16:44:28  PENDING | - | attempts=0 | lease_until=- | db_now=11:44:28
+16:44:29  RUNNING | worker-2 | attempts=1 | lease_until=11:44:44 | db_now=11:44:29
+First owner: worker-2 (it sleeps 10s before copying)
+
+========== Kill worker-2 mid-job (16:44:29) ==========
+ Container campus-wallet-backup-backup-worker-2-1 Killing 
+ Container campus-wallet-backup-backup-worker-2-1 Killed 
+                job_id                | status  | worker_id | attempts |          lease_until          
+--------------------------------------+---------+-----------+----------+-------------------------------
+ c4ca8695-85e6-4e63-a0e1-0d5b7eaacbf0 | RUNNING | worker-2  |        1 | 2026-12-16 11:44:44.185981+00
+(1 row)
+
+
+========== Wait for the lease to expire and worker-1 to reclaim the job ==========
+16:44:30  RUNNING | worker-2 | attempts=1 | lease_until=11:44:44 | db_now=11:44:30
+16:44:32  RUNNING | worker-2 | attempts=1 | lease_until=11:44:44 | db_now=11:44:32
+16:44:34  RUNNING | worker-2 | attempts=1 | lease_until=11:44:44 | db_now=11:44:34
+16:44:36  RUNNING | worker-2 | attempts=1 | lease_until=11:44:44 | db_now=11:44:36
+16:44:39  RUNNING | worker-2 | attempts=1 | lease_until=11:44:44 | db_now=11:44:38
+16:44:41  RUNNING | worker-2 | attempts=1 | lease_until=11:44:44 | db_now=11:44:41
+16:44:43  RUNNING | worker-2 | attempts=1 | lease_until=11:44:44 | db_now=11:44:43
+16:44:45  RUNNING | worker-1 | attempts=2 | lease_until=11:44:59 | db_now=11:44:45
+16:44:48  RUNNING | worker-1 | attempts=2 | lease_until=11:44:59 | db_now=11:44:47
+16:44:50  RUNNING | worker-1 | attempts=2 | lease_until=11:44:59 | db_now=11:44:50
+16:44:52  RUNNING | worker-1 | attempts=2 | lease_until=11:44:59 | db_now=11:44:52
+16:44:54  RUNNING | worker-1 | attempts=2 | lease_until=11:44:59 | db_now=11:44:54
+16:44:56  VERIFIED | worker-1 | attempts=2 | lease_until=- | db_now=11:44:56
+                job_id                |  status  | worker_id | attempts | lease_until | last_error 
+--------------------------------------+----------+-----------+----------+-------------+------------
+ c4ca8695-85e6-4e63-a0e1-0d5b7eaacbf0 | VERIFIED | worker-1  |        2 |             | 
+(1 row)
+
+{
+  "file": {
+    "file_id": "7f09b36d-23c8-425c-98f1-7a2b92cc9b73",
+    "run_id": "CWFB-DANIYAR-RUN01",
+    "owner_name": "lease-test",
+    "original_name": "lease-test.txt",
+    "file_kind": "UPLOAD",
+    "transfer_id": null,
+    "sha256": "53d2d6a7bad6d70cdf0d93e6bd45e9bf3e2f70d3ffc1342380e9a86553b20fac",
+    "size_bytes": 75,
+    "status": "BACKED_UP"
+  },
+  "backup_job": {
+    "status": "VERIFIED",
+    "worker_id": "worker-1",
+    "attempts": 2,
+    "last_error": null
+  }
+}
+
+========== Logs of worker-1 ==========
+backup-worker-1-1  | 2026-12-16 11:44:20,209 INFO starting worker=worker-1 run=CWFB-DANIYAR-RUN01
+backup-worker-1-1  | 2026-12-16 11:44:54,881 INFO backup verified file=7f09b36d-23c8-425c-98f1-7a2b92cc9b73 attempts=2
+
+========== Restart worker-2 and reset the experiment settings ==========
+ Container campus-wallet-backup-backup-worker-2-1 Starting 
+ Container campus-wallet-backup-backup-worker-2-1 Started 
+ Container campus-wallet-backup-minio-1 Running 
+ Container campus-wallet-backup-yb1-1 Running 
+ Container campus-wallet-backup-backup-worker-2-1 Recreate 
+ Container campus-wallet-backup-backup-worker-1-1 Recreate 
+ Container campus-wallet-backup-backup-worker-1-1 Recreated 
+ Container campus-wallet-backup-backup-worker-2-1 Recreated 
+ Container campus-wallet-backup-backup-worker-2-1 Starting 
+ Container campus-wallet-backup-backup-worker-1-1 Starting 
+ Container campus-wallet-backup-backup-worker-1-1 Started 
+ Container campus-wallet-backup-backup-worker-2-1 Started 
+WORKER_DELAY_SECONDS=0
+LEASE_SECONDS=15
+
+========== Done (16:44:59) ==========
+Log: evidence/final/b5_lease_20261216T164416.log

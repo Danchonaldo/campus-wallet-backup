@@ -1,0 +1,59 @@
+Step:        b1_cluster
+RUN_ID:      CWFB-DANIYAR-RUN01
+Started:     2026-12-16 16:05:24 +0500
+Git commit:  d4c08fe2fde403d907da32adb7fb75f81c4b2774
+
+========== Before: cluster membership ==========
+ host | port | node_type | cloud  |   region    | zone  
+------+------+-----------+--------+-------------+-------
+ yb1  | 5433 | primary   | cloud1 | datacenter1 | rack1
+(1 row)
+
+
+========== Prepare yb2/yb3 data volumes (Docker creates them root-owned; yugabyted runs as user yugabyte) ==========
+ Volume campus-wallet-backup_yb2-data Creating 
+ Volume campus-wallet-backup_yb2-data Created 
+ Container campus-wallet-backup-yb2-run-f2567e14cee2 Creating 
+ Container campus-wallet-backup-yb2-run-f2567e14cee2 Created 
+yb2 volume ownership fixed
+ Volume campus-wallet-backup_yb3-data Creating 
+ Volume campus-wallet-backup_yb3-data Created 
+ Container campus-wallet-backup-yb3-run-b60d94345cb6 Creating 
+ Container campus-wallet-backup-yb3-run-b60d94345cb6 Created 
+yb3 volume ownership fixed
+
+========== Start yb2 and yb3 (16:05:26) ==========
+ Container campus-wallet-backup-yb2-1 Creating 
+ Container campus-wallet-backup-yb3-1 Creating 
+ Container campus-wallet-backup-yb2-1 Created 
+ Container campus-wallet-backup-yb3-1 Created 
+ Container campus-wallet-backup-yb3-1 Starting 
+ Container campus-wallet-backup-yb2-1 Starting 
+ Container campus-wallet-backup-yb3-1 Started 
+ Container campus-wallet-backup-yb2-1 Started 
+16:05:27 nodes in yb_servers(): 1
+16:05:32 nodes in yb_servers(): 3
+
+========== After: cluster membership ==========
+ host | port | node_type | cloud  |   region    | zone  
+------+------+-----------+--------+-------------+-------
+ yb1  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb2  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb3  | 5433 | primary   | cloud1 | datacenter1 | rack1
+(3 rows)
+
+/ Fetching status...- Fetching status...\ Fetching status...[2K
++-----------------------------------------------------------------------------------------+
+|                                        yugabyted                                        |
++-----------------------------------------------------------------------------------------+
+| Status     : Running.                                                                   |
+| YSQL Status: Ready                                                                      |
+| Replication Factor: 3                                                                          |
+| YugabyteDB UI: http://yb1:15433                                                           |
+| JDBC       : jdbc:postgresql://yb1:5433/yugabyte?user=yugabyte&password=yugabyte        |
+| YSQL       : bin/ysqlsh -h yb1  -U yugabyte -d yugabyte                                 |
+| YCQL       : bin/ycqlsh yb1 9042 -u cassandra                                           |
+| Data Dir   : /home/yugabyte/yb_data/data                                                |
+| Log Dir    : /home/yugabyte/yb_data/logs                                                |
+| Universe UUID: 7d5749c1-46cb-4aa6-81d2-732e3e3c9af3                                       |
++-----------------------------------------------------------------------------------------+
