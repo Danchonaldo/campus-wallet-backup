@@ -1,5 +1,6 @@
 import io
 import json
+import time
 import uuid
 from contextlib import asynccontextmanager
 from decimal import Decimal
@@ -120,50 +121,61 @@ def transfer(body: TransferIn, idempotency_key: str = Header(alias="Idempotency-
             cur.execute("SELECT * FROM files WHERE transfer_id=%s", (existing["transfer_id"],))
             return JSONResponse(public_transfer(existing, cur.fetchone()), status_code=200)
 
-        cur.execute("SELECT * FROM accounts WHERE account_id IN (%s,%s) AND run_id=%s "
-                    "ORDER BY account_id FOR UPDATE",
-                    (body.from_account, body.to_account, settings.run_id))
-        rows = cur.fetchall()
-        if len(rows) != 2:
-            raise HTTPException(404, "Sender or receiver account not found")
-        accounts = {r["account_id"]: r for r in rows}
-        sender = accounts[body.from_account]
-        if sender["balance"] < body.amount:
-            raise HTTPException(409, "Insufficient balance")
+        # YugabyteDB may abort one of two transactions that lock the same rows
+        # (serialization conflict, SQLSTATE 40001). Retry the whole transaction so
+        # the loser re-reads the balance and gets a real answer (e.g. 409), not a 500.
+        for attempt in range(1, 4):
+            try:
+                cur.execute("SELECT * FROM accounts WHERE account_id IN (%s,%s) AND run_id=%s "
+                            "ORDER BY account_id FOR UPDATE",
+                            (body.from_account, body.to_account, settings.run_id))
+                rows = cur.fetchall()
+                if len(rows) != 2:
+                    raise HTTPException(404, "Sender or receiver account not found")
+                accounts = {r["account_id"]: r for r in rows}
+                sender = accounts[body.from_account]
+                if sender["balance"] < body.amount:
+                    raise HTTPException(409, "Insufficient balance")
 
-        transfer_id, file_id = uuid.uuid4(), uuid.uuid4()
-        try:
-            cur.execute("UPDATE accounts SET balance=balance-%s WHERE account_id=%s",
-                        (body.amount, body.from_account))
-            cur.execute("UPDATE accounts SET balance=balance+%s WHERE account_id=%s",
-                        (body.amount, body.to_account))
-            cur.execute(
-                "INSERT INTO transfers(transfer_id,run_id,idempotency_key,"
-                "from_account,to_account,amount,status) "
-                "VALUES (%s,%s,%s,%s,%s,%s,'RECEIPT_PENDING')",
-                (transfer_id, settings.run_id, idempotency_key, body.from_account,
-                 body.to_account, body.amount),
-            )
-            for account_id, direction in [(body.from_account, "DEBIT"), (body.to_account, "CREDIT")]:
-                cur.execute("INSERT INTO ledger_entries(entry_id,transfer_id,"
-                            "account_id,direction,amount) "
-                            "VALUES (%s,%s,%s,%s,%s)",
-                            (uuid.uuid4(), transfer_id, account_id, direction, body.amount))
-            cur.execute(
-                "INSERT INTO files(file_id,run_id,owner_name,original_name,"
-                "file_kind,transfer_id,status) "
-                "VALUES (%s,%s,%s,%s,'RECEIPT',%s,'PENDING')",
-                (file_id, settings.run_id, "wallet-service",
-                 f"receipt-{transfer_id}.json", transfer_id),
-            )
-            conn.commit()
-        except psycopg.errors.UniqueViolation:
-            conn.rollback()
-            cur.execute("SELECT * FROM transfers WHERE run_id=%s AND idempotency_key=%s",
-                        (settings.run_id, idempotency_key))
-            existing = cur.fetchone()
-            cur.execute("SELECT * FROM files WHERE transfer_id=%s", (existing["transfer_id"],))
-            return JSONResponse(public_transfer(existing, cur.fetchone()), status_code=200)
+                transfer_id, file_id = uuid.uuid4(), uuid.uuid4()
+                try:
+                    cur.execute("UPDATE accounts SET balance=balance-%s WHERE account_id=%s",
+                                (body.amount, body.from_account))
+                    cur.execute("UPDATE accounts SET balance=balance+%s WHERE account_id=%s",
+                                (body.amount, body.to_account))
+                    cur.execute(
+                        "INSERT INTO transfers(transfer_id,run_id,idempotency_key,"
+                        "from_account,to_account,amount,status) "
+                        "VALUES (%s,%s,%s,%s,%s,%s,'RECEIPT_PENDING')",
+                        (transfer_id, settings.run_id, idempotency_key, body.from_account,
+                         body.to_account, body.amount),
+                    )
+                    for account_id, direction in [(body.from_account, "DEBIT"), (body.to_account, "CREDIT")]:
+                        cur.execute("INSERT INTO ledger_entries(entry_id,transfer_id,"
+                                    "account_id,direction,amount) "
+                                    "VALUES (%s,%s,%s,%s,%s)",
+                                    (uuid.uuid4(), transfer_id, account_id, direction, body.amount))
+                    cur.execute(
+                        "INSERT INTO files(file_id,run_id,owner_name,original_name,"
+                        "file_kind,transfer_id,status) "
+                        "VALUES (%s,%s,%s,%s,'RECEIPT',%s,'PENDING')",
+                        (file_id, settings.run_id, "wallet-service",
+                         f"receipt-{transfer_id}.json", transfer_id),
+                    )
+                    conn.commit()
+                except psycopg.errors.UniqueViolation:
+                    conn.rollback()
+                    cur.execute("SELECT * FROM transfers WHERE run_id=%s AND idempotency_key=%s",
+                                (settings.run_id, idempotency_key))
+                    existing = cur.fetchone()
+                    cur.execute("SELECT * FROM files WHERE transfer_id=%s", (existing["transfer_id"],))
+                    return JSONResponse(public_transfer(existing, cur.fetchone()), status_code=200)
+                break
+            except (psycopg.errors.SerializationFailure, psycopg.errors.DeadlockDetected):
+                conn.rollback()
+                if attempt == 3:
+                    raise HTTPException(503, "Transfer conflicted with a concurrent transfer; retry")
+                time.sleep(0.05 * attempt)
         return get_transfer_with_receipt(transfer_id)
 
 @app.get("/transfers/{transfer_id}")

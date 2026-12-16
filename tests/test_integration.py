@@ -67,6 +67,16 @@ def test_insufficient_balance(wallet):
     response = transfer(poor, receiver, 11)
     assert response.status_code == 409
 
+def test_last_balance_race_cannot_overdraw():
+    from concurrent.futures import ThreadPoolExecutor
+    poor = account("race-poor", 100)
+    receivers = [account("race-r1", 0), account("race-r2", 0)]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        codes = sorted(pool.map(lambda r: transfer(poor, r, 80).status_code, receivers))
+    assert codes == [201, 409]
+    balances = {a["account_id"]: a["balance"] for a in client.get("/accounts").json()}
+    assert balances[poor] == "20.00"
+
 def test_receipt_is_backed_up(wallet):
     sender, receiver = wallet
     result = transfer(sender, receiver, 3).json()
