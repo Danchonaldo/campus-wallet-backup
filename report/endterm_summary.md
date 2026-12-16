@@ -1,6 +1,6 @@
 # Campus Wallet — File Backup and Recovery: Endterm Summary
 
-Student: Daniyar [surname, student ID] · RUN_ID: CWFB-DANIYAR-RUN01 · Tag: `endterm-pre-defense`
+Student: Daniyar Kekilbayev (ID s23067549) · RUN_ID: CWFB-DANIYAR-RUN01 · Repository: https://github.com/Danchonaldo/campus-wallet-backup · Tag: `endterm-pre-defense`
 
 ## 1. Architecture
 
