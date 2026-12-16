@@ -1,0 +1,248 @@
+Step:        b8_deploy
+RUN_ID:      CWFB-DANIYAR-RUN01
+Started:     2026-12-16 16:51:40 +0500
+Git commit:  bb5525fafbb3670c6caddc92370f91dc7599badb
+
+========== Tag final-release on GitHub ==========
+7a32c7c60037cc0ee057cb326a7c441c195e82a8	refs/tags/final-release
+
+========== Data before redeploy (current stack) ==========
+ accounts | transfers | files | total_balance 
+----------+-----------+-------+---------------
+       13 |        68 |    76 |     102360.00
+(1 row)
+
+
+========== Clean checkout of final-release into ../campus-wallet-final-20261216165140 ==========
+Note: switching to 'bb5525fafbb3670c6caddc92370f91dc7599badb'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+bb5525fafbb3670c6caddc92370f91dc7599badb 2026-12-16 11:50:32 +0000 evidence(final): B1–B7 raw logs for CWFB-DANIYAR-RUN01
+.env copied (not committed); COMPOSE_PROJECT_NAME=campus-wallet-backup
+.env is git-ignored in the checkout
+
+========== Stop the stack from the working folder (volumes are kept) ==========
+ Container campus-wallet-backup-backup-worker-1-1 Stopping 
+ Container campus-wallet-backup-yb2-1 Stopping 
+ Container campus-wallet-backup-backup-worker-2-1 Stopping 
+ Container campus-wallet-backup-api-1 Stopping 
+ Container campus-wallet-backup-yb3-1 Stopping 
+ Container campus-wallet-backup-yb3-1 Stopped 
+ Container campus-wallet-backup-yb3-1 Removing 
+ Container campus-wallet-backup-yb3-1 Removed 
+ Container campus-wallet-backup-yb2-1 Stopped 
+ Container campus-wallet-backup-yb2-1 Removing 
+ Container campus-wallet-backup-yb2-1 Removed 
+ Container campus-wallet-backup-api-1 Stopped 
+ Container campus-wallet-backup-api-1 Removing 
+ Container campus-wallet-backup-api-1 Removed 
+ Container campus-wallet-backup-backup-worker-2-1 Stopped 
+ Container campus-wallet-backup-backup-worker-2-1 Removing 
+ Container campus-wallet-backup-backup-worker-2-1 Removed 
+ Container campus-wallet-backup-backup-worker-1-1 Stopped 
+ Container campus-wallet-backup-backup-worker-1-1 Removing 
+ Container campus-wallet-backup-backup-worker-1-1 Removed 
+ Container campus-wallet-backup-yb1-1 Stopping 
+ Container campus-wallet-backup-minio-1 Stopping 
+ Container campus-wallet-backup-minio-1 Stopped 
+ Container campus-wallet-backup-minio-1 Removing 
+ Container campus-wallet-backup-minio-1 Removed 
+ Container campus-wallet-backup-yb1-1 Stopped 
+ Container campus-wallet-backup-yb1-1 Removing 
+ Container campus-wallet-backup-yb1-1 Removed 
+ Network campus-wallet-backup_default Removing 
+ Network campus-wallet-backup_default Removed 
+
+========== Deploy from the clean checkout: docker compose --profile cluster up -d --build ==========
+ Image campus-wallet-final-20261216165140-api Building 
+ Image campus-wallet-final-20261216165140-backup-worker-1 Building 
+ Image campus-wallet-final-20261216165140-backup-worker-2 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.96kB done
+#1 DONE 0.0s
+
+#2 [backup-worker-1 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 293B 0.0s done
+#2 DONE 0.1s
+
+#3 [backup-worker-1 internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [api internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 2B 0.0s done
+#4 DONE 0.1s
+
+#5 [api 1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#5 DONE 0.0s
+
+#6 [backup-worker-1 internal] load build context
+#6 transferring context: 64.98kB 0.1s done
+#6 transferring context: 64.98kB 0.1s done
+#6 DONE 0.1s
+
+#7 [api 3/7] COPY requirements.txt .
+#7 CACHED
+
+#8 [api 4/7] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [api 2/7] WORKDIR /service
+#9 CACHED
+
+#10 [backup-worker-2 5/7] COPY app ./app
+#10 CACHED
+
+#11 [backup-worker-2 6/7] COPY scripts ./scripts
+#11 DONE 0.0s
+
+#12 [backup-worker-2 7/7] COPY tests ./tests
+#12 DONE 0.0s
+
+#13 [api] exporting to image
+#13 exporting layers
+#13 exporting layers 0.1s done
+#13 exporting manifest sha256:14c4080cfb794dfcb63fdfeb11c1ac473b8873398cca34d36f5bb12118c16f11
+#13 exporting manifest sha256:14c4080cfb794dfcb63fdfeb11c1ac473b8873398cca34d36f5bb12118c16f11 0.0s done
+#13 exporting config sha256:c2231f9cf8484241510e6f4af813566bf089faaf8bd2fea164e68fe1ea2c5a9e 0.0s done
+#13 exporting attestation manifest sha256:72edad53a4cc969afd65cd3d4673e6a94752927046a4006386857d8be82aeb1a
+#13 ...
+
+#14 [backup-worker-1] exporting to image
+#14 exporting layers 0.1s done
+#14 exporting manifest sha256:8a3fb9ab10febb89d0fc62e1ef018a18d890058449fb18eb70ef9040c4843678 0.0s done
+#14 exporting config sha256:bdb3088dcf853d693ff16de07a40d498ad08f77346ef1c96cac4148d4636bbf7 0.0s done
+#14 exporting attestation manifest sha256:f26ed4923d23d7fd80ed802a9463a4eadc39b1542b176ad933653ccdf0da338b 0.1s done
+#14 exporting manifest list sha256:09f61f1d46a97bb5e406b4e4d24d4cd74be44eb75abb22fc8b98679402601b2c 0.0s done
+#14 naming to docker.io/library/campus-wallet-final-20261216165140-backup-worker-1:latest done
+#14 unpacking to docker.io/library/campus-wallet-final-20261216165140-backup-worker-1:latest 0.0s done
+#14 DONE 0.3s
+
+#13 [api] exporting to image
+#13 exporting attestation manifest sha256:72edad53a4cc969afd65cd3d4673e6a94752927046a4006386857d8be82aeb1a 0.1s done
+#13 exporting manifest list sha256:3b4f0e8f2a23999e5f5af40495d54761801c0dbfa3797869ae6c33cf62932440 0.0s done
+#13 naming to docker.io/library/campus-wallet-final-20261216165140-api:latest done
+#13 unpacking to docker.io/library/campus-wallet-final-20261216165140-api:latest 0.0s done
+#13 DONE 0.3s
+
+#15 [backup-worker-2] exporting to image
+#15 exporting layers 0.1s done
+#15 exporting manifest sha256:09264d3633ca7e08e2994ef9d26ff24cc4b8a9ccdcd37709806b656cc5c7c93e 0.0s done
+#15 exporting config sha256:ec5c8bd778b9eb62f9e665e38e34a113282c5e64b51ef95306792cc79673ef9b 0.0s done
+#15 exporting attestation manifest sha256:6dc87a50c31ab08862f7ef378000c08405161d62efb768f40c01508d2225fdbe 0.1s done
+#15 exporting manifest list sha256:7b116020e6a63889d3ec4cfa98e46e38f52800dcd32306e1aaeef2e9dc5b3660 0.0s done
+#15 naming to docker.io/library/campus-wallet-final-20261216165140-backup-worker-2:latest 0.0s done
+#15 unpacking to docker.io/library/campus-wallet-final-20261216165140-backup-worker-2:latest 0.0s done
+#15 DONE 0.3s
+
+#16 [api] resolving provenance for metadata file
+#16 DONE 0.1s
+
+#17 [backup-worker-1] resolving provenance for metadata file
+#17 DONE 0.1s
+
+#18 [backup-worker-2] resolving provenance for metadata file
+#18 DONE 0.0s
+ Image campus-wallet-final-20261216165140-api Built 
+ Image campus-wallet-final-20261216165140-backup-worker-1 Built 
+ Image campus-wallet-final-20261216165140-backup-worker-2 Built 
+ Network campus-wallet-final-20261216165140_default Creating 
+ Network campus-wallet-final-20261216165140_default Created 
+ Volume campus-wallet-final-20261216165140_yb3-data Creating 
+ Volume campus-wallet-final-20261216165140_yb3-data Created 
+ Volume campus-wallet-final-20261216165140_minio-data Creating 
+ Volume campus-wallet-final-20261216165140_minio-data Created 
+ Volume campus-wallet-final-20261216165140_yb1-data Creating 
+ Volume campus-wallet-final-20261216165140_yb1-data Created 
+ Volume campus-wallet-final-20261216165140_yb2-data Creating 
+ Volume campus-wallet-final-20261216165140_yb2-data Created 
+ Container campus-wallet-final-20261216165140-minio-1 Creating 
+ Container campus-wallet-final-20261216165140-yb1-1 Creating 
+ Container campus-wallet-final-20261216165140-yb2-1 Creating 
+ Container campus-wallet-final-20261216165140-yb3-1 Creating 
+ Container campus-wallet-final-20261216165140-yb3-1 Created 
+ Container campus-wallet-final-20261216165140-yb1-1 Created 
+ Container campus-wallet-final-20261216165140-yb2-1 Created 
+ Container campus-wallet-final-20261216165140-minio-1 Created 
+ Container campus-wallet-final-20261216165140-backup-worker-2-1 Creating 
+ Container campus-wallet-final-20261216165140-api-1 Creating 
+ Container campus-wallet-final-20261216165140-backup-worker-1-1 Creating 
+ Container campus-wallet-final-20261216165140-backup-worker-2-1 Created 
+ Container campus-wallet-final-20261216165140-api-1 Created 
+ Container campus-wallet-final-20261216165140-backup-worker-1-1 Created 
+ Container campus-wallet-final-20261216165140-minio-1 Starting 
+ Container campus-wallet-final-20261216165140-yb1-1 Starting 
+ Container campus-wallet-final-20261216165140-yb2-1 Starting 
+ Container campus-wallet-final-20261216165140-yb3-1 Starting 
+ Container campus-wallet-final-20261216165140-yb2-1 Started 
+ Container campus-wallet-final-20261216165140-yb3-1 Started 
+ Container campus-wallet-final-20261216165140-yb1-1 Started 
+ Container campus-wallet-final-20261216165140-minio-1 Started 
+ Container campus-wallet-final-20261216165140-backup-worker-1-1 Starting 
+ Container campus-wallet-final-20261216165140-backup-worker-2-1 Starting 
+ Container campus-wallet-final-20261216165140-api-1 Starting 
+ Container campus-wallet-final-20261216165140-backup-worker-1-1 Started 
+ Container campus-wallet-final-20261216165140-backup-worker-2-1 Started 
+ Container campus-wallet-final-20261216165140-api-1 Started 
+16:51:56 nodes: 0
+16:52:01 nodes: 0
+16:52:06 nodes: 0
+16:52:11 nodes: 0
+16:52:16 nodes: 0
+16:52:21 nodes: 0
+16:52:26 nodes: 0
+16:52:31 nodes: 0
+16:52:36 nodes: 0
+16:52:42 nodes: 0
+16:52:47 nodes: 0
+16:52:52 nodes: 0
+16:52:57 nodes: 0
+16:53:02 nodes: 0
+16:53:07 nodes: 0
+16:53:12 nodes: 0
+16:53:17 nodes: 0
+16:53:22 nodes: 0
+16:53:27 nodes: 0
+16:53:32 nodes: 0
+16:53:37 nodes: 0
+16:53:42 nodes: 0
+16:53:48 nodes: 0
+16:53:53 nodes: 0
+16:53:58 nodes: 0
+16:54:03 nodes: 0
+16:54:08 nodes: 0
+16:54:13 nodes: 0
+16:54:18 nodes: 0
+16:54:23 nodes: 0
+16:54:28 nodes: 0
+16:54:33 nodes: 0
+16:54:38 nodes: 0
+16:54:43 nodes: 0
+16:54:48 nodes: 0
+16:54:53 nodes: 0
+16:54:58 nodes: 0
+16:55:03 nodes: 0
+16:55:09 nodes: 0
+16:55:14 nodes: 0
+16:55:19 nodes: 0
+16:55:24 nodes: 0
+16:55:29 nodes: 0
+16:55:34 nodes: 0
+16:55:39 nodes: 0
+16:55:44 nodes: 0
+16:55:49 nodes: 0

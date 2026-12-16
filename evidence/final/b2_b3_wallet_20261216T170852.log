@@ -1,0 +1,98 @@
+Step:        b2_b3_wallet
+RUN_ID:      CWFB-DANIYAR-RUN01
+Started:     2026-12-16 17:08:52 +0500
+Git commit:  971b6ea558c9e567e4af8d23d4782a669c14ed54
+
+========== B2: accounts for this RUN_ID ==========
+SENDER_ID=9f61fbcc-d9c7-48c2-beed-d54f44b8a125 (Alice-CWFB-DANIYAR-RUN01)
+RECEIVER_ID=bc3b39a1-e2cd-4c49-a4b4-7b7cc032e36e (Bob-CWFB-DANIYAR-RUN01)
+Balances before: Alice=1000.00 Bob=100.00
+
+========== B2: transfer 25.00 with Idempotency-Key ==========
+HTTP 201 (201 = new transfer, 200 = this key was already used in an earlier run)
+{
+  "transfer_id": "3d7b19e1-67d3-4dcf-b962-28b5ed30c888",
+  "run_id": "CWFB-DANIYAR-RUN01",
+  "idempotency_key": "pay-CWFB-DANIYAR-RUN01-001",
+  "from_account": "9f61fbcc-d9c7-48c2-beed-d54f44b8a125",
+  "to_account": "bc3b39a1-e2cd-4c49-a4b4-7b7cc032e36e",
+  "amount": "25.00",
+  "status": "RECEIPT_PENDING",
+  "receipt": {
+    "file_id": "afbc1239-8ec0-4ce7-b86c-43f13b1651e3",
+    "run_id": "CWFB-DANIYAR-RUN01",
+    "owner_name": "wallet-service",
+    "original_name": "receipt-3d7b19e1-67d3-4dcf-b962-28b5ed30c888.json",
+    "file_kind": "RECEIPT",
+    "transfer_id": "3d7b19e1-67d3-4dcf-b962-28b5ed30c888",
+    "sha256": null,
+    "size_bytes": null,
+    "status": "PENDING"
+  }
+}
+Balances after:  Alice=975.00 Bob=125.00
+
+========== B2: ledger entries for the transfer ==========
+[
+  {
+    "entry_id": "1321a870-854b-480e-9796-cbed9554ec90",
+    "account_id": "bc3b39a1-e2cd-4c49-a4b4-7b7cc032e36e",
+    "direction": "CREDIT",
+    "amount": "25.00"
+  },
+  {
+    "entry_id": "6e58b6c5-4206-43a0-b935-05a0499a08f6",
+    "account_id": "9f61fbcc-d9c7-48c2-beed-d54f44b8a125",
+    "direction": "DEBIT",
+    "amount": "25.00"
+  }
+]
+
+========== B2: receipt PENDING -> UPLOADED -> BACKED_UP, transfer -> RECEIPT_READY ==========
+{
+  "transfer_id": "3d7b19e1-67d3-4dcf-b962-28b5ed30c888",
+  "run_id": "CWFB-DANIYAR-RUN01",
+  "idempotency_key": "pay-CWFB-DANIYAR-RUN01-001",
+  "from_account": "9f61fbcc-d9c7-48c2-beed-d54f44b8a125",
+  "to_account": "bc3b39a1-e2cd-4c49-a4b4-7b7cc032e36e",
+  "amount": "25.00",
+  "status": "RECEIPT_READY",
+  "receipt": {
+    "file_id": "afbc1239-8ec0-4ce7-b86c-43f13b1651e3",
+    "run_id": "CWFB-DANIYAR-RUN01",
+    "owner_name": "wallet-service",
+    "original_name": "receipt-3d7b19e1-67d3-4dcf-b962-28b5ed30c888.json",
+    "file_kind": "RECEIPT",
+    "transfer_id": "3d7b19e1-67d3-4dcf-b962-28b5ed30c888",
+    "sha256": "cbc16a472816a730a0c61f242c0a9497f16a41fca671005a7bd738deea2e9e8c",
+    "size_bytes": 497,
+    "status": "BACKED_UP"
+  }
+}
+
+========== B3: repeat the same request (same Idempotency-Key) ==========
+HTTP 200
+first transfer_id:  3d7b19e1-67d3-4dcf-b962-28b5ed30c888
+second transfer_id: 3d7b19e1-67d3-4dcf-b962-28b5ed30c888
+SAME TRANSFER: yes
+Balances after retry: Alice=975.00 Bob=125.00 (unchanged: yes)
+             transfer_id              | ledger_entries 
+--------------------------------------+----------------
+ 3d7b19e1-67d3-4dcf-b962-28b5ed30c888 |              2
+(1 row)
+
+
+========== B3: race for the last 100 credits (two different keys, sent at the same moment) ==========
+poor=5f209b5b-830f-4cc0-84d4-07d6bcf0f547 receiver-1=c5077d75-4c02-4ff3-9127-c8244b305cd3 receiver-2=2085f5ef-adb5-4880-bdeb-d6f5297e85c6
+sending both requests at 17:08:57.299
+Request A (-> receiver-1): HTTP 409  {"detail":"Insufficient balance"}
+Request B (-> receiver-2): HTTP 201  {"transfer_id":"82881cd4-7791-4de9-a9f6-450c6a844132","run_id":"CWFB-DANIYAR-RUN01","idempotency_key":"race-B-CWFB-DANIYAR-RUN01-170856","from_account":"5f209b5b-830f-4cc0-84d4-07d6bcf0f547","to_account":"2085f5ef-adb5-4880-bdeb-d6f5297e85c6","amount":"80.00","status":"RECEIPT_PENDING","receipt":{"file_id":"8e31ead9-4a96-44ee-8374-9a8fe4c680d6","run_id":"CWFB-DANIYAR-RUN01","owner_name":"wallet-service","original_name":"receipt-82881cd4-7791-4de9-a9f6-450c6a844132.json","file_kind":"RECEIPT","transfer_id":"82881cd4-7791-4de9-a9f6-450c6a844132","sha256":null,"size_bytes":null,"status":"PENDING"}}
+Final poor balance: 20.00 (expected 20.00, never negative)
+ posted_transfers_from_poor 
+----------------------------
+                          1
+(1 row)
+
+
+========== Done (17:08:57) ==========
+Log: evidence/final/b2_b3_wallet_20261216T170852.log

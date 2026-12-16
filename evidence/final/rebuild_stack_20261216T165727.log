@@ -1,0 +1,188 @@
+Step:        rebuild_stack
+RUN_ID:      CWFB-DANIYAR-RUN01
+Started:     2026-12-16 16:57:27 +0500
+Git commit:  971b6ea558c9e567e4af8d23d4782a669c14ed54
+
+========== MinIO and bucket ==========
+ Network campus-wallet-backup_default Creating 
+ Network campus-wallet-backup_default Created 
+ Volume campus-wallet-backup_minio-data Creating 
+ Volume campus-wallet-backup_minio-data Created 
+ Container campus-wallet-backup-minio-1 Creating 
+ Container campus-wallet-backup-minio-1 Created 
+ Container campus-wallet-backup-minio-1 Starting 
+ Container campus-wallet-backup-minio-1 Started 
+ Volume campus-wallet-backup_yb1-data Creating 
+ Volume campus-wallet-backup_yb1-data Created 
+ Container campus-wallet-backup-api-run-ee17fc9b1a23 Creating 
+ Container campus-wallet-backup-api-run-ee17fc9b1a23 Created 
+bucket ready (versioning enabled)
+
+========== Volume ownership for yb1, yb2, yb3 ==========
+ Container campus-wallet-backup-yb1-run-e631cd747905 Creating 
+ Container campus-wallet-backup-yb1-run-e631cd747905 Created 
+yb1 ok
+ Volume campus-wallet-backup_yb2-data Creating 
+ Volume campus-wallet-backup_yb2-data Created 
+ Container campus-wallet-backup-yb2-run-fb29afd7f2a6 Creating 
+ Container campus-wallet-backup-yb2-run-fb29afd7f2a6 Created 
+yb2 ok
+ Volume campus-wallet-backup_yb3-data Creating 
+ Volume campus-wallet-backup_yb3-data Created 
+ Container campus-wallet-backup-yb3-run-b31125f7f404 Creating 
+ Container campus-wallet-backup-yb3-run-b31125f7f404 Created 
+yb3 ok
+
+========== Start yb1 and wait until it accepts SQL ==========
+ Container campus-wallet-backup-yb1-1 Creating 
+ Container campus-wallet-backup-yb1-1 Created 
+ Container campus-wallet-backup-yb1-1 Starting 
+ Container campus-wallet-backup-yb1-1 Started 
+16:57:37 nodes: 0
+16:57:42 nodes: 0
+16:57:47 nodes: 1
+
+========== Start yb2 and yb3 (RF3) ==========
+ Container campus-wallet-backup-yb3-1 Creating 
+ Container campus-wallet-backup-yb2-1 Creating 
+ Container campus-wallet-backup-yb3-1 Created 
+ Container campus-wallet-backup-yb2-1 Created 
+ Container campus-wallet-backup-yb3-1 Starting 
+ Container campus-wallet-backup-yb2-1 Starting 
+ Container campus-wallet-backup-yb2-1 Started 
+ Container campus-wallet-backup-yb3-1 Started 
+16:57:48 nodes: 1
+16:57:53 nodes: 3
+ host | port | node_type | cloud  |   region    | zone  
+------+------+-----------+--------+-------------+-------
+ yb1  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb2  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb3  | 5433 | primary   | cloud1 | datacenter1 | rack1
+(3 rows)
+
+
+========== API and both workers ==========
+ Image campus-wallet-backup-backup-worker-1 Building 
+ Image campus-wallet-backup-backup-worker-2 Building 
+ Image campus-wallet-backup-api Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.79kB done
+#1 DONE 0.0s
+
+#2 [backup-worker-1 internal] load build definition from Dockerfile
+#2 DONE 0.0s
+
+#2 [backup-worker-2 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 293B 0.0s done
+#2 DONE 0.1s
+
+#3 [api internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.1s
+
+#4 [backup-worker-1 internal] load .dockerignore
+#4 transferring context: 2B 0.0s done
+#4 DONE 0.0s
+
+#5 [api internal] load build context
+#5 transferring context: 25.86kB 0.1s done
+#5 DONE 0.1s
+
+#6 [backup-worker-2 1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#6 DONE 0.1s
+
+#7 [backup-worker-2 3/7] COPY requirements.txt .
+#7 CACHED
+
+#8 [backup-worker-2 4/7] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [backup-worker-2 2/7] WORKDIR /service
+#9 CACHED
+
+#10 [backup-worker-2 5/7] COPY app ./app
+#10 CACHED
+
+#11 [backup-worker-2 6/7] COPY scripts ./scripts
+#11 DONE 0.3s
+
+#12 [api 7/7] COPY tests ./tests
+#12 DONE 0.2s
+
+#13 [backup-worker-1] exporting to image
+#13 exporting layers
+#13 exporting layers 0.4s done
+#13 exporting manifest sha256:7874dab89fc11541433787b8496fc3a2322e8d52f7cefca5c6364dfb391dd7df
+#13 exporting manifest sha256:7874dab89fc11541433787b8496fc3a2322e8d52f7cefca5c6364dfb391dd7df 0.1s done
+#13 exporting config sha256:5612c49d68edfaa0874bcd03de3b4ec248caf4ede26f40e2b95c0b49b99da286
+#13 exporting config sha256:5612c49d68edfaa0874bcd03de3b4ec248caf4ede26f40e2b95c0b49b99da286 0.2s done
+#13 exporting attestation manifest sha256:c568a2e224c164479e29e02796195af2e907ea688b9c3019960da556b8434d72
+#13 exporting attestation manifest sha256:c568a2e224c164479e29e02796195af2e907ea688b9c3019960da556b8434d72 0.5s done
+#13 exporting manifest list sha256:906153ffaec4731437025efe7147e9801870ebde763efebdc153c84ff44cd70c
+#13 exporting manifest list sha256:906153ffaec4731437025efe7147e9801870ebde763efebdc153c84ff44cd70c 0.1s done
+#13 naming to docker.io/library/campus-wallet-backup-backup-worker-1:latest
+#13 naming to docker.io/library/campus-wallet-backup-backup-worker-1:latest 0.0s done
+#13 unpacking to docker.io/library/campus-wallet-backup-backup-worker-1:latest
+#13 unpacking to docker.io/library/campus-wallet-backup-backup-worker-1:latest 0.1s done
+#13 DONE 1.7s
+
+#14 [api] exporting to image
+#14 exporting layers 0.4s done
+#14 exporting manifest sha256:1d4f8268de79e4f7905c2176e72caabda0db76ee814f9b87248c32c9a653d405 0.1s done
+#14 exporting config sha256:db20da072e2ca7b964c6a01765e97bdbe69ceeb92ce6474ce176b72eac4abdd2 0.1s done
+#14 exporting attestation manifest sha256:9424deb0dd239800d09e6fc932fe9ab2a3e048442be76abef8a9655559697393 0.3s done
+#14 exporting manifest list sha256:133a0542d408f4e9f1b3a1fdf7aea3f1749c7d985b1909da6c110048518a561f 0.2s done
+#14 naming to docker.io/library/campus-wallet-backup-api:latest 0.1s done
+#14 unpacking to docker.io/library/campus-wallet-backup-api:latest 0.2s done
+#14 DONE 1.6s
+
+#15 [backup-worker-2] exporting to image
+#15 exporting layers 0.4s done
+#15 exporting manifest sha256:8f47b47c946ef2f4fc5a53e951002451d096d22e4cad101ab967628bfb0ab0be 0.1s done
+#15 exporting config sha256:fcac019b18fe7c28abe157161b4e75644717053243ffa57ed82aca09b06e190b 0.1s done
+#15 exporting attestation manifest sha256:1911cb9d7ab6237f477ef7aa91b5578fc281c03cab3a0dd700c83e0f2815cd2d 0.5s done
+#15 exporting manifest list sha256:64f490f3b8c860c7ff92595cafe7bacf4896f75357c17596cd4c93aefa7c1dca 0.1s done
+#15 naming to docker.io/library/campus-wallet-backup-backup-worker-2:latest 0.0s done
+#15 unpacking to docker.io/library/campus-wallet-backup-backup-worker-2:latest 0.1s done
+#15 DONE 1.7s
+
+#16 [api] resolving provenance for metadata file
+#16 ...
+
+#17 [backup-worker-2] resolving provenance for metadata file
+#17 DONE 0.1s
+
+#16 [api] resolving provenance for metadata file
+#16 DONE 0.2s
+
+#18 [backup-worker-1] resolving provenance for metadata file
+#18 DONE 0.0s
+ Image campus-wallet-backup-backup-worker-1 Built 
+ Image campus-wallet-backup-backup-worker-2 Built 
+ Image campus-wallet-backup-api Built 
+ Container campus-wallet-backup-minio-1 Running 
+ Container campus-wallet-backup-yb1-1 Running 
+ Container campus-wallet-backup-api-1 Creating 
+ Container campus-wallet-backup-backup-worker-2-1 Creating 
+ Container campus-wallet-backup-backup-worker-1-1 Creating 
+ Container campus-wallet-backup-backup-worker-1-1 Created 
+ Container campus-wallet-backup-backup-worker-2-1 Created 
+ Container campus-wallet-backup-api-1 Created 
+ Container campus-wallet-backup-api-1 Starting 
+ Container campus-wallet-backup-backup-worker-1-1 Starting 
+ Container campus-wallet-backup-backup-worker-2-1 Starting 
+ Container campus-wallet-backup-backup-worker-2-1 Started 
+ Container campus-wallet-backup-backup-worker-1-1 Started 
+ Container campus-wallet-backup-api-1 Started 
+{"status":"ok","run_id":"CWFB-DANIYAR-RUN01"}
+NAME                                     IMAGE                                           COMMAND                  SERVICE           CREATED          STATUS                            PORTS
+campus-wallet-backup-api-1               campus-wallet-backup-api                        "uvicorn app.main:ap…"   api               28 seconds ago   Up 4 seconds (health: starting)   127.0.0.1:8000->8000/tcp
+campus-wallet-backup-backup-worker-1-1   campus-wallet-backup-backup-worker-1            "python -m app.worker"   backup-worker-1   28 seconds ago   Restarting (1) 6 seconds ago      
+campus-wallet-backup-backup-worker-2-1   campus-wallet-backup-backup-worker-2            "python -m app.worker"   backup-worker-2   28 seconds ago   Restarting (1) 1 second ago       
+campus-wallet-backup-minio-1             coollabsio/minio:RELEASE.2025-10-15T17-29-55Z   "/usr/bin/docker-ent…"   minio             59 seconds ago   Up 59 seconds                     127.0.0.1:9000-9001->9000-9001/tcp
+campus-wallet-backup-yb1-1               yugabytedb/yugabyte:2026.1.3.2-b1               "/sbin/tini -- bin/y…"   yb1               50 seconds ago   Up 49 seconds                     127.0.0.1:5433->5433/tcp, 127.0.0.1:15433->15433/tcp
+campus-wallet-backup-yb2-1               yugabytedb/yugabyte:2026.1.3.2-b1               "/sbin/tini -- bin/y…"   yb2               39 seconds ago   Up 38 seconds                     5433/tcp, 6379/tcp, 7000/tcp, 7100/tcp, 7200/tcp, 9000/tcp, 9042/tcp, 9100/tcp, 10100/tcp, 11000/tcp, 12000/tcp, 18018/tcp
+campus-wallet-backup-yb3-1               yugabytedb/yugabyte:2026.1.3.2-b1               "/sbin/tini -- bin/y…"   yb3               39 seconds ago   Up 35 seconds                     5433/tcp, 6379/tcp, 7000/tcp, 7100/tcp, 7200/tcp, 9000/tcp, 9042/tcp, 9100/tcp, 10100/tcp, 11000/tcp, 12000/tcp, 18018/tcp
+
+========== Done (16:58:26) ==========
+Log: evidence/final/rebuild_stack_20261216T165727.log
