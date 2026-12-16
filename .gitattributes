@@ -1,0 +1,7 @@
+# Keep Unix line endings so bash scripts and Python run in Git Bash and in containers
+*.sh text eol=lf
+*.py text eol=lf
+*.sql text eol=lf
+Dockerfile text eol=lf
+docker-compose.yml text eol=lf
+.env.example text eol=lf
