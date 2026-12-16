@@ -117,6 +117,53 @@ Small, separate commits, each covered by a test:
 | `feat(A4): simulate_loss refuses …` | deletes only keys under `originals/` and only if the matching `backups/` object exists | "original deleted safely" — the backup can't be deleted by mistake |
 | `security: bind published ports to 127.0.0.1` | MinIO, YSQL and API are reachable only from this machine | README rule: do not expose 5433/9000/15433 |
 | `feat(evidence): …endterm_evidence.sh` | runs A3–A5 and saves raw output | evidence and manifest requirements (Part D1) |
+| `fix(wallet): retry transfer on serialization conflict` | the transfer transaction is retried up to 3 times on SQLSTATE 40001/deadlock; new `test_last_balance_race_cannot_overdraw` | under YugabyteDB the losing request of the last-balance race could get a 500; now it re-reads the balance and gets 409 |
+| `feat(load): count timeouts as errors` | `load_transfers.py` records timeouts/connection errors as status 0 and prints status counts | during a node-failure test one timeout used to crash the whole workload |
+| `feat(final): evidence scripts for B1–B9` | `scripts/final/*.sh` run the tutorial steps and save raw logs | real, reproducible evidence for every final-project step |
+
+## Final project: evidence scripts (B1–B9)
+
+Every step of Part B has a script in `scripts/final/`. Each one runs the tutorial commands,
+prints what it observes and saves the raw output to `evidence/final/<step>_<timestamp>.log`.
+Non-secret IDs (account, transfer, receipt UUIDs) are shared between steps in
+`evidence/final/state.env`. Run them in Git Bash (Windows) or any bash, from the repository root,
+with the endterm stack running.
+
+| Script | Lab step | What it proves |
+|---|---|---|
+| `b1_cluster.sh` | B1 | yb2/yb3 join yb1 (`yb_servers()` = 3), multi-host `DATABASE_URL`, worker-2 started, per-tablet leaders listed |
+| `b2_b3_wallet.sh` | B2, B3 | atomic transfer, balances ±25.00, one DEBIT + one CREDIT; same key returns the same transfer; 80+80 race on 100.00 → one 201, one 409, balance 20.00 |
+| `b4_receipt.sh` | B4 | receipt JSON with RUN_ID + ledger; original = backup hash; rebuilt receipt has the catalogue hash (deterministic) |
+| `b5_lease.sh` | B5 | the worker that claimed a job is killed mid-job; after the 15 s lease the other worker reclaims it, attempts = 2, VERIFIED |
+| `b6_raft.sh` | B6 | one node down during a workload; two nodes down (writes fail, no fake success); recovery; totals unchanged |
+| `b7_reconcile.sh` | B7 | total balance per RUN_ID, zero unbalanced transfers, full integration suite |
+| `b8_deploy.sh` | B8 | clean checkout of tag `final-release`, `--profile cluster up -d --build`, 7 services, volumes, redeploy keeps data, smoke tests |
+| `b9_load.sh` | B9 | 1 / 5 / 10 concurrent clients × 50 requests, results in `evidence/final/b9_load_results.txt` |
+
+```bash
+bash scripts/final/run_b1_to_b7.sh     # B1 → B7 in order, ~15 minutes
+git push origin main --tags            # final-release tag must be on GitHub for B8
+bash scripts/final/b8_deploy.sh
+bash scripts/final/b9_load.sh
+```
+
+## Deployment guide (local, Docker Compose)
+
+1. Install Docker Desktop (≥ 8 GB free RAM for the full stack), Git and AWS CLI v2.
+2. Clean checkout of the release: `git clone --branch final-release https://github.com/Danchonaldo/campus-wallet-backup.git`
+3. `cp .env.example .env` and set your own `RUN_ID`, `ADMIN_TOKEN`, `S3_BUCKET`, MinIO credentials
+   (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) and the multi-host `DATABASE_URL` shown above.
+   `.env` is git-ignored and never committed.
+4. First start only: `docker compose up -d minio`, create the bucket with
+   `aws s3api create-bucket --bucket "$S3_BUCKET" --endpoint-url http://localhost:9000` and enable
+   versioning. On Docker Desktop for Windows give each new YugabyteDB volume to the `yugabyte` user once:
+   `MSYS_NO_PATHCONV=1 docker compose --profile cluster run --rm --no-deps --user root --entrypoint chown yb1 -R yugabyte /home/yugabyte/yb_data` (same for yb2, yb3).
+5. `docker compose --profile cluster up -d --build` — yb1, yb2, yb3, minio, api, backup-worker-1, backup-worker-2.
+6. Check: `docker compose --profile cluster ps` (7 services), `curl http://localhost:8000/health` (your RUN_ID).
+7. Redeploy: `docker compose --profile cluster down` then `up -d`; named volumes `yb1-data`, `yb2-data`,
+   `yb3-data`, `minio-data` keep the catalogue, wallet and objects.
+
+All ports are bound to `127.0.0.1`; MinIO, the database and the workers talk over the private Compose network.
 
 ## Load test
 
@@ -166,6 +213,6 @@ The source is syntax-checked reference code. Each student must run their own int
 
 The application code is the course reference implementation (Part C of the lab tutorial).
 An AI assistant (Claude, Anthropic) helped me review it, write the small changes listed above,
-the evidence script, the summary and the slides. I ran and tested every change myself and can
+the evidence scripts (endterm and final B1–B9), the transfer retry fix, the summary, the report and the slides. I ran and tested every change myself and can
 explain and modify every file. Sources: the lab tutorial; FastAPI, psycopg 3, boto3, MinIO and
 YugabyteDB documentation.
