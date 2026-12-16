@@ -13,7 +13,11 @@ S3="${S3_ENDPOINT_URL:-http://localhost:9000}"
 MASTERS="yb1:7100"   # yb-admin finds the master leader from any master; yb1 is never stopped
 export MSYS_NO_PATHCONV=1          # Git Bash: keep /home/... paths for containers as they are
 # WSL bash (what `bash` starts from PowerShell) sees the Windows AWS CLI only as aws.exe
-if ! command -v aws >/dev/null 2>&1 && command -v aws.exe >/dev/null 2>&1; then aws() { aws.exe "$@"; }; fi
+if ! command -v aws >/dev/null 2>&1 && command -v aws.exe >/dev/null 2>&1; then
+  aws() { aws.exe "$@"; }
+  # pass the MinIO credentials from WSL to the Windows aws.exe
+  export WSLENV="AWS_ACCESS_KEY_ID:AWS_SECRET_ACCESS_KEY:AWS_DEFAULT_REGION${WSLENV:+:$WSLENV}"
+fi
 
 EVID="evidence/final"
 mkdir -p "$EVID"

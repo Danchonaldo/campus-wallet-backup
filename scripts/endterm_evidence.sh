@@ -11,7 +11,11 @@ set -euo pipefail
 
 set -a; source .env; set +a
 # WSL bash sees the Windows AWS CLI only as aws.exe
-if ! command -v aws >/dev/null 2>&1 && command -v aws.exe >/dev/null 2>&1; then aws() { aws.exe "$@"; }; fi
+if ! command -v aws >/dev/null 2>&1 && command -v aws.exe >/dev/null 2>&1; then
+  aws() { aws.exe "$@"; }
+  # pass the MinIO credentials from WSL to the Windows aws.exe
+  export WSLENV="AWS_ACCESS_KEY_ID:AWS_SECRET_ACCESS_KEY:AWS_DEFAULT_REGION${WSLENV:+:$WSLENV}"
+fi
 : "${RUN_ID:?}" "${ADMIN_TOKEN:?}" "${S3_BUCKET:?}"
 S3="${S3_ENDPOINT_URL:-http://localhost:9000}"
 API="${API_URL:-http://localhost:8000}"
