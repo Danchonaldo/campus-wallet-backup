@@ -112,7 +112,7 @@ save_state() {
   echo "$1=$2" >>"$TMP/state"; cp "$TMP/state" "$STATE"; export "$1=$2"
 }
 set_env() {           # set_env KEY VALUE in .env (and in this shell)
-  if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >>.env; fi
+  if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else printf '\n%s=%s\n' "$1" "$2" >>.env; fi
   export "$1=$2"
 }
 sha() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }

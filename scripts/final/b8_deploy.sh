@@ -31,7 +31,8 @@ git clone --quiet --branch "$TAG" "$REPO_URL" "$DEST"
 git -C "$DEST" log -1 --format='%H %ad %s' --date=iso
 DEPLOY_COMMIT="$(git -C "$DEST" rev-parse HEAD)"
 cp .env "$DEST/.env"                                   # real settings stay out of Git
-echo "COMPOSE_PROJECT_NAME=$PROJECT" >>"$DEST/.env"    # reuse the same persistent volumes
+printf '\nCOMPOSE_PROJECT_NAME=%s\n' "$PROJECT" >>"$DEST/.env"   # reuse the same persistent volumes
+# (leading newline: a .env saved by Notepad often has no newline at the end)
 echo ".env copied (not committed); COMPOSE_PROJECT_NAME=$PROJECT"
 if (cd "$DEST" && git check-ignore -q .env); then echo ".env is git-ignored in the checkout"; else echo "WARNING: .env is not git-ignored"; fi
 
