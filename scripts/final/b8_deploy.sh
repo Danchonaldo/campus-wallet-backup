@@ -65,7 +65,7 @@ wait_receipt "$SMOKE_TID" && echo "receipt BACKED_UP:" && pretty <"$TMP/t.json"
 
 step "Smoke test: upload, delete original, restore (endterm workflow, run in the checkout)"
 (cd "$DEST" && bash scripts/endterm_evidence.sh) || echo "endterm smoke test FAILED"
-latest="$(ls -d "$DEST"/evidence/run_* | tail -1)"
+latest="$(ls -d "$DEST"/evidence/run_2* | tail -1)"
 mkdir -p "$EVID/b8_smoke_endterm" && cp -r "$latest"/. "$EVID/b8_smoke_endterm/"
 echo "copied $latest -> $EVID/b8_smoke_endterm"
 

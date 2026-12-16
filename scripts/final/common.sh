@@ -10,7 +10,7 @@ set -a; source .env; set +a
 
 API="${API_URL:-http://localhost:8000}"
 S3="${S3_ENDPOINT_URL:-http://localhost:9000}"
-MASTERS="yb1:7100"   # yb-admin finds the master leader from any master; yb1 is never stopped
+MASTERS="yb1:7100,yb2:7100,yb3:7100"   # all masters: after a restart the leader may be on yb2/yb3
 export MSYS_NO_PATHCONV=1          # Git Bash: keep /home/... paths for containers as they are
 # WSL bash (what `bash` starts from PowerShell) sees the Windows AWS CLI only as aws.exe
 if ! command -v aws >/dev/null 2>&1 && command -v aws.exe >/dev/null 2>&1; then
