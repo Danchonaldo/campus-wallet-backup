@@ -14,7 +14,7 @@ A0="$(balance_of "$SENDER_ID")"; B0="$(balance_of "$RECEIVER_ID")"
 echo "Balances before: Alice=$A0 Bob=$B0"
 
 step "B2: transfer 25.00 with Idempotency-Key"
-PAYMENT_KEY="pay-$RUN_ID-001"
+PAYMENT_KEY="pay-$RUN_ID-${1:-001}"   # e.g. `bash b2_b3_wallet.sh demo1` for a fresh key in the live demo
 code="$(transfer_req "$SENDER_ID" "$RECEIVER_ID" 25.00 "$PAYMENT_KEY" "$TMP/first.json")"
 echo "HTTP $code (201 = new transfer, 200 = this key was already used in an earlier run)"
 pretty <"$TMP/first.json"
